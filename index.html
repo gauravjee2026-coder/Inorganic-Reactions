@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIGHTERZ — Inorganic Chemistry (p-, d- &amp; f-Block NCERT)</title>
+<style>
+  :root {
+    --bg-main: #110d15;
+    --bg-board: #120e16;
+    --bg-sidebar: #16111c;
+    --bg-card: #1b1522;
+    --bg-card-active: #231a2c;
+    --bg-input: #120e18;
+    --border-subtle: #241c2d;
+    --border-card: #2c2236;
+    --border-strong: #3d2f4b;
+
+    --accent-magenta: #c84b92;
+    --accent-magenta-hover: #de5ea6;
+    --accent-magenta-focus: #d65fa0;
+    --accent-plum-pill: #321d33;
+    --accent-pink-dot: #e05fa8;
+
+    --accent-gold: #e8b85a;
+    --accent-gold-soft: rgba(232, 184, 90, 0.12);
+
+    --accent-emerald: #34d399;
+    --accent-emerald-soft: rgba(52, 211, 153, 0.14);
+
+    --text-bright: #ffffff;
+    --text-primary: #f1ebf6;
+    --text-secondary: #a296b0;
+    --text-muted: #746982;
+
+    --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-chem: "Cambria Math", Georgia, "Times New Roman", serif;
+    --sidebar-w: 300px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Crisp thin dark plum scrollbars */
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: #140f19; }
+  ::-webkit-scrollbar-thumb { background: #31253d; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #463557; }
+
+  /* Chemical typography */
+  sub, sup {
+    font-size: 72%;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+  }
+  sup { top: -0.42em; }
+  sub { bottom: -0.22em; }
+
+  /* ==========================================================================
+     DESKTOP LAYOUT: INDEPENDENT SCROLLING SIDEBAR & BOARD
+     ========================================================================== */
+  .app-shell {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+  }
+
+  .sidebar {
+    width: var(--sidebar-w);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    background-color: var(--bg-sidebar);
+    border-right: 1px solid var(--border-card);
+    z-index: 40;
+  }
+
+  .sidebar-header {
+    flex-shrink: 0;
+    padding: 16px 14px 10px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .sidebar-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px 10px 24px 10px;
+  }
+
+  .main-area {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    background-color: var(--bg-board);
+  }
+
+  .topbar {
+    flex-shrink: 0;
+    background-color: #15101b;
+    border-bottom: 1px solid var(--border-card);
+    padding: 12px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .board-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 20px 28px 80px 28px;
+  }
+
+  /* ==========================================================================
+     SIDEBAR ELEMENTS
+     ========================================================================== */
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .brand-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    color: var(--text-bright);
+  }
+  .brand-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-magenta);
+  }
+  .brand-meta {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .brand-sub {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    margin-top: -6px;
+    margin-bottom: 10px;
+  }
+
+  /* Mastery Progress Bar */
+  .progress-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    border-radius: 9px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+  }
+  .progress-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    margin-bottom: 6px;
+  }
+  .progress-label {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+  .reset-link {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 11px;
+    cursor: pointer;
+    padding: 0;
+    text-decoration: underline;
+  }
+  .reset-link:hover { color: var(--accent-magenta-hover); }
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    background: #271e30;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent-emerald);
+    border-radius: 99px;
+    width: 0%;
+  }
+
+  /* Quick Access Cards */
+  .quick-card {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    margin-bottom: 7px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    border-radius: 9px;
+    color: var(--text-primary);
+    cursor: pointer;
+    text-align: left;
+    font-family: var(--font-ui);
+  }
+  .quick-card:hover {
+    background: var(--bg-card-active);
+    border-color: var(--border-strong);
+  }
+  .quick-card.active {
+    background: var(--accent-plum-pill);
+    border-color: var(--accent-magenta);
+  }
+  .quick-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .quick-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: #241b2e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .quick-card.active .quick-icon {
+    background: rgba(200, 75, 146, 0.25);
+    color: #f7b7db;
+  }
+  .quick-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-bright);
+    line-height: 1.2;
+  }
+  .quick-sub {
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+  .count-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #251c2f;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+  .quick-card.active .count-badge {
+    background: var(--accent-magenta);
+    color: #fff;
+  }
+
+  /* Search Input */
+  .search-wrap {
+    position: relative;
+    margin-top: 4px;
+  }
+  .search-input {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border-card);
+    border-radius: 9px;
+    padding: 8px 34px 8px 11px;
+    color: var(--text-primary);
+    font-size: 12.5px;
+    font-family: var(--font-ui);
+    outline: none;
+  }
+  .search-input::placeholder { color: var(--text-muted); }
+  .search-input:focus { border-color: var(--accent-magenta); }
+  .search-kbd {
+    position: absolute;
+    right: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    color: var(--text-muted);
+    background: #1f1728;
+    border: 1px solid var(--border-card);
+    border-radius: 4px;
+    padding: 0 6px;
+    line-height: 18px;
+    pointer-events: none;
+  }
+
+  /* Sidebar Navigation List */
+  .nav-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    color: var(--text-muted);
+    padding: 12px 10px 5px 10px;
+    text-transform: uppercase;
+  }
+  .nav-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    margin-bottom: 2px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    text-align: left;
+    font-family: var(--font-ui);
+  }
+  .nav-item:hover {
+    background: #1f1827;
+    color: var(--text-primary);
+  }
+  .nav-item.active {
+    background: var(--accent-plum-pill);
+    border-color: rgba(200, 75, 146, 0.35);
+    color: var(--text-bright);
+  }
+  .nav-item-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .nav-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: transparent;
+  }
+  .nav-item.active .nav-dot { background: var(--accent-pink-dot); }
+  .nav-text {
+    min-width: 0;
+  }
+  .nav-title {
+    font-size: 12.8px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-item.active .nav-title { font-weight: 600; }
+  .nav-sub {
+    font-size: 10.5px;
+    color: var(--text-muted);
+  }
+  .nav-count {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .nav-item.active .nav-count { color: #eab2d1; }
+
+  /* ==========================================================================
+     TOPBAR
+     ========================================================================== */
+  .topbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .topbar-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .topbar-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-bright);
+  }
+  .topbar-count-pill {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    padding: 2px 9px;
+    border-radius: 99px;
+  }
+
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .pill-btn {
+    padding: 5px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-card);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    font-family: var(--font-ui);
+    cursor: pointer;
+  }
+  .pill-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+  .pill-btn.active {
+    background: var(--accent-magenta);
+    border-color: var(--accent-magenta);
+    color: #fff;
+  }
+  .pill-btn.hide-active {
+    background: var(--accent-gold-soft);
+    border-color: var(--accent-gold);
+    color: var(--accent-gold);
+  }
+
+  .shortcut-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+  }
+  .shortcut-strip kbd {
+    background: #1d1626;
+    border: 1px solid var(--border-card);
+    border-radius: 4px;
+    padding: 1px 5px;
+    color: var(--text-secondary);
+    font-family: monospace;
+    font-size: 11px;
+  }
+  .help-btn {
+    background: transparent;
+    border: 1px solid var(--border-card);
+    color: var(--text-secondary);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .help-btn:hover {
+    border-color: var(--accent-magenta);
+    color: var(--text-bright);
+  }
+
+  /* ==========================================================================
+     FULL BOARD REACTION CARDS
+     ========================================================================== */
+  .section-divider {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-gold);
+    margin: 22px 0 10px 0;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--border-card);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .section-divider:first-child { margin-top: 0; }
+
+  .rxn-card {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 13px 16px;
+    margin-bottom: 9px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    border-left: 3px solid transparent;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .rxn-card:hover {
+    background: #201829;
+    border-color: var(--border-strong);
+  }
+  .rxn-card.mastered {
+    border-left-color: var(--accent-emerald);
+  }
+  .rxn-card.focused {
+    background: var(--bg-card-active);
+    border-color: var(--border-strong);
+    border-left: 3px solid var(--accent-magenta-focus);
+  }
+
+  .rxn-index {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent-gold);
+    background: var(--accent-gold-soft);
+    border-radius: 6px;
+    padding: 2px 7px;
+    min-width: 38px;
+    text-align: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .rxn-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .rxn-group-tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent-pink-dot);
+    margin-bottom: 3px;
+  }
+
+  .rxn-eq {
+    font-family: var(--font-chem);
+    font-size: 1.08rem;
+    color: var(--text-bright);
+    line-height: 1.55;
+    word-break: break-word;
+  }
+
+  .rxn-word-text {
+    font-size: 13.8px;
+    color: var(--text-primary);
+    line-height: 1.55;
+  }
+
+  .rxn-cat-name {
+    font-weight: 700;
+    color: var(--accent-gold);
+    margin-right: 6px;
+  }
+
+  .arrow-sym {
+    color: var(--accent-gold);
+    font-weight: 700;
+    padding: 0 4px;
+  }
+  .cond-pill {
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--accent-gold);
+    background: rgba(232, 184, 90, 0.12);
+    border: 1px solid rgba(232, 184, 90, 0.28);
+    border-radius: 5px;
+    padding: 1px 6px;
+    margin: 0 3px;
+  }
+
+  .rxn-note {
+    font-size: 12.2px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    line-height: 1.45;
+  }
+
+  /* Masked Product Pill */
+  .rhs-mask {
+    display: inline-block;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 600;
+    color: #e9a8cc;
+    background: var(--accent-plum-pill);
+    border: 1px dashed var(--accent-magenta);
+    border-radius: 6px;
+    padding: 2px 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .rhs-mask:hover {
+    background: #3d213e;
+    color: #fff;
+  }
+
+  /* Action Buttons on Card */
+  .rxn-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border-card);
+    background: #140f1a;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .icon-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+  }
+  .icon-btn.mastered {
+    background: var(--accent-emerald-soft);
+    border-color: var(--accent-emerald);
+    color: var(--accent-emerald);
+  }
+  .icon-btn.bookmarked {
+    background: var(--accent-gold-soft);
+    border-color: var(--accent-gold);
+    color: var(--accent-gold);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--text-secondary);
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    border-radius: 12px;
+  }
+
+  /* ==========================================================================
+     POPOVER & CUSTOM CONFIRM MODAL (NO alert()/confirm())
+     ========================================================================== */
+  .overlay-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 5, 12, 0.72);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .overlay-modal.open { display: flex; }
+  .modal-box {
+    background: #1a1422;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 20px 22px;
+    width: 100%;
+    max-width: 420px;
+    color: var(--text-primary);
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .modal-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-bright);
+  }
+  .shortcut-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 13px;
+  }
+  .shortcut-row:last-child { border-bottom: none; }
+  .shortcut-row kbd {
+    background: #261d32;
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-family: monospace;
+    font-size: 12px;
+    color: var(--accent-gold);
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  /* Mobile Bar & Drawer */
+  .mobile-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--bg-sidebar);
+    border-bottom: 1px solid var(--border-card);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 35;
+  }
+  .sidebar-backdrop.open { display: block; }
+
+  @media (max-width: 860px) {
+    html, body {
+      height: auto;
+      overflow: visible;
+    }
+    .app-shell {
+      display: block;
+      height: auto;
+      width: 100%;
+      overflow: visible;
+    }
+    .mobile-bar { display: flex; }
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      height: 100vh;
+      transform: translateX(-100%);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .main-area {
+      height: auto;
+      overflow: visible;
+    }
+    .topbar {
+      padding: 12px 14px;
+    }
+    .board-scroll {
+      height: auto;
+      overflow: visible;
+      padding: 14px 12px 60px 12px;
+    }
+    .rxn-card {
+      flex-direction: column;
+      gap: 10px;
+    }
+    .rxn-actions { align-self: flex-end; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Mobile Header -->
+  <div class="mobile-bar">
+    <button class="pill-btn" id="mobileMenuBtn">☰ Menu</button>
+    <div class="brand-badge"><span class="brand-dot"></span> FIGHTERZ</div>
+    <span class="topbar-count-pill" id="mobileMastered">0/312</span>
+  </div>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-row">
+        <div class="brand-badge"><span class="brand-dot"></span> FIGHTERZ</div>
+        <span class="brand-meta">258 eq · 47 lines · 7 cat</span>
+      </div>
+      <div class="brand-sub">Inorganic Chemistry • NCERT</div>
+
+      <!-- Mastery Progress -->
+      <div class="progress-box">
+        <div class="progress-top">
+          <span class="progress-label" id="progressText">0 / 312 Mastered</span>
+          <button class="reset-link" id="resetProgressBtn">Reset</button>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <!-- Quick Access: 30-Minute Revision -->
+      <button class="quick-card" id="quickRevisionBtn">
+        <div class="quick-left">
+          <span class="quick-icon">⚡</span>
+          <div>
+            <div class="quick-title">30-Minute Revision</div>
+            <div class="quick-sub">High-yield JEE exam-core</div>
+          </div>
+        </div>
+        <span class="count-badge" id="revCountBadge">65</span>
+      </button>
+
+      <!-- Quick Access: Bookmarked -->
+      <button class="quick-card" id="quickBookmarkedBtn">
+        <div class="quick-left">
+          <span class="quick-icon">★</span>
+          <div>
+            <div class="quick-title">Bookmarked</div>
+            <div class="quick-sub">Your saved reactions</div>
+          </div>
+        </div>
+        <span class="count-badge" id="bmCountBadge">0</span>
+      </button>
+
+      <!-- Search -->
+      <div class="search-wrap">
+        <input type="text" class="search-input" id="searchInput" placeholder="Search reactions, formulas, words..." autocomplete="off">
+        <span class="search-kbd">/</span>
+      </div>
+    </div>
+
+    <!-- Scrollable Sidebar Navigation -->
+    <nav class="sidebar-list" id="sidebarList" aria-label="Chemistry Sections"></nav>
+  </aside>
+
+  <!-- MAIN CONTENT AREA -->
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="topbar-title-group">
+          <h1 class="topbar-title" id="boardTitle">Group 13: Boron Family</h1>
+          <span class="topbar-count-pill" id="boardCountPill">30 items</span>
+        </div>
+
+        <div class="filter-bar" id="filterBar">
+          <button class="pill-btn active" data-filter="all">All</button>
+          <button class="pill-btn" data-filter="unmastered">Unmastered</button>
+          <button class="pill-btn" data-filter="mastered">Mastered</button>
+          <button class="pill-btn" data-filter="bookmarked">Bookmarked</button>
+          <button class="pill-btn" id="hideRhsBtn">Hide Products (H)</button>
+        </div>
+      </div>
+
+      <div class="shortcut-strip">
+        <div>
+          <kbd>J</kbd>/<kbd>K</kbd> Move ·
+          <kbd>M</kbd> Master ·
+          <kbd>B</kbd> Bookmark ·
+          <kbd>H</kbd> Hide RHS ·
+          <kbd>Space</kbd> Reveal ·
+          <kbd>/</kbd> Search
+        </div>
+        <button class="help-btn" id="helpBtn">? Shortcuts</button>
+      </div>
+    </header>
+
+    <!-- Scrollable Full Board -->
+    <main class="board-scroll" id="boardScroll"></main>
+  </div>
+</div>
+
+<!-- Keyboard Shortcuts Cheat Sheet Modal -->
+<div class="overlay-modal" id="shortcutsModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title">FIGHTERZ Keyboard Shortcuts</h2>
+      <button class="pill-btn" id="closeShortcutsBtn">Esc</button>
+    </div>
+    <div class="shortcut-row"><span>Move focus down</span><kbd>J</kbd> / <kbd>↓</kbd></div>
+    <div class="shortcut-row"><span>Move focus up</span><kbd>K</kbd> / <kbd>↑</kbd></div>
+    <div class="shortcut-row"><span>Toggle Mastered on focused card</span><kbd>M</kbd></div>
+    <div class="shortcut-row"><span>Toggle Bookmark on focused card</span><kbd>B</kbd></div>
+    <div class="shortcut-row"><span>Toggle Hide Products mode</span><kbd>H</kbd></div>
+    <div class="shortcut-row"><span>Reveal masked product on focused card</span><kbd>Space</kbd> / <kbd>Enter</kbd></div>
+    <div class="shortcut-row"><span>Focus global search bar</span><kbd>/</kbd></div>
+    <div class="shortcut-row"><span>Clear search / close modal</span><kbd>Esc</kbd></div>
+    <div class="shortcut-row"><span>Toggle this shortcuts sheet</span><kbd>?</kbd></div>
+  </div>
+</div>
+
+<!-- Reset Confirmation Modal -->
+<div class="overlay-modal" id="resetModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 class="modal-title">Reset Mastery Progress?</h2>
+    </div>
+    <p style="margin:0;color:var(--text-secondary);font-size:13px;">This will clear all mastered checkmarks across all 312 items. Your bookmarks will stay safe.</p>
+    <div class="modal-actions">
+      <button class="pill-btn" id="cancelResetBtn">Cancel</button>
+      <button class="pill-btn active" id="confirmResetBtn">Reset Mastered</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   COMPLETE 312-ITEM VERBATIM NCERT DATASET
+   207 p-Block Eqs + 36 p-Block Word Lines + 51 d/f-Block Eqs + 11 Descriptive + 7 Catalysts
+   ============================================================================ */
+const SECTIONS = [
+  {
+    id: "g13", navGroup: "p-BLOCK (CLASS 11 & 12)", title: "Group 13: Boron Family", sub: "21 eq + 9 NCERT lines",
+    equations: [
+      [1, "BCl<sub>3</sub> + NH<sub>3</sub> → BCl<sub>3</sub>·NH<sub>3</sub>", "Planar → Tetrahedral (Lewis acid–base adduct)", true],
+      [2, "2E(s) + 3O<sub>2</sub>(g) → 2E<sub>2</sub>O<sub>3</sub>(s)", "Δ (E = element; amorphous B and Al) [NCERT print; balanced: 4E + 3O<sub>2</sub> → 2E<sub>2</sub>O<sub>3</sub>]", false],
+      [3, "2E(s) + N<sub>2</sub>(g) → 2EN(s)", "Δ (high temperature; nitrides)", false],
+      [4, "2Al(s) + 6HCl(aq) → 2Al<sup>3+</sup>(aq) + 6Cl<sup>−</sup>(aq) + 3H<sub>2</sub>(g)", "Dilute HCl; liberates dihydrogen", false],
+      [5, "2Al(s) + 2NaOH(aq) + 6H<sub>2</sub>O(l) → 2Na<sup>+</sup>[Al(OH)<sub>4</sub>]<sup>−</sup>(aq) + 3H<sub>2</sub>(g)", "Sodium tetrahydroxoaluminate(III)", true],
+      [6, "2E(s) + 3X<sub>2</sub>(g) → 2EX<sub>3</sub>(s)", "X = F, Cl, Br, I (except TlI<sub>3</sub>)", false],
+      [7, "F<sub>3</sub>B + :NH<sub>3</sub> → F<sub>3</sub>B←NH<sub>3</sub>", "Completes octet around boron", false],
+      [8, "Na<sub>2</sub>B<sub>4</sub>O<sub>7</sub> + 7H<sub>2</sub>O → 2NaOH + 4H<sub>3</sub>BO<sub>3</sub>", "Borax gives alkaline solution + orthoboric acid", true],
+      [9, "Na<sub>2</sub>B<sub>4</sub>O<sub>7</sub>·10H<sub>2</sub>O —(Δ)→ Na<sub>2</sub>B<sub>4</sub>O<sub>7</sub> —(Δ)→ 2NaBO<sub>2</sub> + B<sub>2</sub>O<sub>3</sub>", "Sodium metaborate + Boric anhydride (borax bead)", true],
+      [10, "Na<sub>2</sub>B<sub>4</sub>O<sub>7</sub> + 2HCl + 5H<sub>2</sub>O → 2NaCl + 4B(OH)<sub>3</sub>", "Preparation of orthoboric acid", false],
+      [11, "B(OH)<sub>3</sub> + 2HOH → [B(OH)<sub>4</sub>]<sup>−</sup> + H<sub>3</sub>O<sup>+</sup>", "Weak monobasic Lewis acid", true],
+      [12, "H<sub>3</sub>BO<sub>3</sub> —(Δ)→ HBO<sub>2</sub> —(Δ)→ B<sub>2</sub>O<sub>3</sub>", "Above 370 K → metaboric acid → boric oxide", true],
+      [13, "4BF<sub>3</sub> + 3LiAlH<sub>4</sub> → 2B<sub>2</sub>H<sub>6</sub> + 3LiF + 3AlF<sub>3</sub>", "In diethyl ether", true],
+      [14, "2NaBH<sub>4</sub> + I<sub>2</sub> → B<sub>2</sub>H<sub>6</sub> + 2NaI + H<sub>2</sub>", "Convenient laboratory method", true],
+      [15, "2BF<sub>3</sub> + 6NaH —(450 K)→ B<sub>2</sub>H<sub>6</sub> + 6NaF", "Industrial scale", false],
+      [16, "B<sub>2</sub>H<sub>6</sub> + 3O<sub>2</sub> → B<sub>2</sub>O<sub>3</sub> + 3H<sub>2</sub>O", "Δ<sub>c</sub>H° = −1976 kJ mol<sup>−1</sup>", false],
+      [17, "B<sub>2</sub>H<sub>6</sub>(g) + 6H<sub>2</sub>O(l) → 2B(OH)<sub>3</sub>(aq) + 6H<sub>2</sub>(g)", "Readily hydrolysed by water", false],
+      [18, "B<sub>2</sub>H<sub>6</sub> + 2NMe<sub>3</sub> → 2BH<sub>3</sub>·NMe<sub>3</sub>", "Cleavage with Lewis base", false],
+      [19, "B<sub>2</sub>H<sub>6</sub> + 2CO → 2BH<sub>3</sub>·CO", "Cleavage with Lewis base", false],
+      [20, "3B<sub>2</sub>H<sub>6</sub> + 6NH<sub>3</sub> → 3[BH<sub>2</sub>(NH<sub>3</sub>)<sub>2</sub>]<sup>+</sup>[BH<sub>4</sub>]<sup>−</sup> —(Heat)→ 2B<sub>3</sub>N<sub>3</sub>H<sub>6</sub> + 12H<sub>2</sub>", "Borazine (\"inorganic benzene\")", true],
+      [21, "2MH + B<sub>2</sub>H<sub>6</sub> → 2M<sup>+</sup>[BH<sub>4</sub>]<sup>−</sup>", "M = Li or Na; in diethyl ether", false]
+    ],
+    wordLines: [
+      "The trichlorides on hydrolysis in water form tetrahedral [M(OH)<sub>4</sub>]<sup>−</sup> species; the hybridisation state of element M is sp<sup>3</sup>.",
+      "Aluminium chloride in acidified aqueous solution forms octahedral [Al(H<sub>2</sub>O)<sub>6</sub>]<sup>3+</sup> ion.",
+      "Boron is unreactive in crystalline form. Aluminium forms a very thin oxide layer on the surface which protects the metal from further attack. Amorphous boron and aluminium metal on heating in air form B<sub>2</sub>O<sub>3</sub> and Al<sub>2</sub>O<sub>3</sub> respectively. With dinitrogen at high temperature they form nitrides.",
+      "Boron trioxide is acidic and reacts with basic (metallic) oxides forming metal borates.",
+      "Boron does not react with acids and alkalies even at moderate temperature; but aluminium dissolves in mineral acids and aqueous alkalies and thus shows amphoteric character.",
+      "Concentrated nitric acid renders aluminium passive by forming a protective oxide layer on the surface.",
+      "Anhydrous aluminium chloride is partially hydrolysed with atmospheric moisture to liberate HCl gas. Moist HCl appears white in colour.",
+      "When borax is heated in a Bunsen burner flame with CoO on a loop of platinum wire, a blue coloured Co(BO<sub>2</sub>)<sub>2</sub> bead is formed.",
+      "Orthoboric acid is also formed by the hydrolysis (reaction with water or dilute acid) of most boron compounds (halides, hydrides, etc.)."
+    ]
+  },
+  {
+    id: "g14", navGroup: "p-BLOCK (CLASS 11 & 12)", title: "Group 14: Carbon Family", sub: "17 eq + 12 NCERT lines",
+    equations: [
+      [22, "Sn + 2H<sub>2</sub>O —(Δ)→ SnO<sub>2</sub> + 2H<sub>2</sub>", "Tin decomposes steam", false],
+      [23, "SiCl<sub>4</sub> + H<sub>2</sub>O —(−HCl)→ SiCl<sub>3</sub>(OH) —(+3H<sub>2</sub>O, −3HCl)→ Si(OH)<sub>4</sub>", "Hydrolysis to silicic acid", true],
+      [24, "2C(s) + O<sub>2</sub>(g) —(Δ)→ 2CO(g)", "Limited supply of oxygen or air", false],
+      [25, "HCOOH —(373 K, conc. H<sub>2</sub>SO<sub>4</sub>)→ H<sub>2</sub>O + CO", "Small scale pure CO (dehydration of formic acid)", true],
+      [26, "C(s) + H<sub>2</sub>O(g) —(473–1273 K)→ CO(g) + H<sub>2</sub>(g)", "Water gas / synthesis gas (commercial scale)", true],
+      [27, "2C(s) + O<sub>2</sub>(g) + 4N<sub>2</sub>(g) —(1273 K)→ 2CO(g) + 4N<sub>2</sub>(g)", "Producer gas (air instead of steam)", true],
+      [28, "Fe<sub>2</sub>O<sub>3</sub>(s) + 3CO(g) —(Δ)→ 2Fe(s) + 3CO<sub>2</sub>(g)", "Reducing action of CO", false],
+      [29, "ZnO(s) + CO(g) —(Δ)→ Zn(s) + CO<sub>2</sub>(g)", "Reducing action of CO", false],
+      [30, "C(s) + O<sub>2</sub>(g) —(Δ)→ CO<sub>2</sub>(g)", "Complete combustion in excess of air", false],
+      [31, "CH<sub>4</sub>(g) + 2O<sub>2</sub>(g) → CO<sub>2</sub>(g) + 2H<sub>2</sub>O(g)", "Complete combustion", false],
+      [32, "CaCO<sub>3</sub>(s) + 2HCl(aq) → CaCl<sub>2</sub>(aq) + CO<sub>2</sub>(g) + H<sub>2</sub>O(l)", "Laboratory preparation of CO<sub>2</sub>", false],
+      [33, "H<sub>2</sub>CO<sub>3</sub>(aq) + H<sub>2</sub>O(l) ⇌ HCO<sub>3</sub><sup>−</sup>(aq) + H<sub>3</sub>O<sup>+</sup>(aq)", "First dissociation of carbonic acid", false],
+      [34, "HCO<sub>3</sub><sup>−</sup>(aq) + H<sub>2</sub>O(l) ⇌ CO<sub>3</sub><sup>2−</sup>(aq) + H<sub>3</sub>O<sup>+</sup>(aq)", "Second dissociation of carbonic acid", false],
+      [35, "6CO<sub>2</sub> + 12H<sub>2</sub>O —(hν, Chlorophyll)→ C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> + 6O<sub>2</sub> + 6H<sub>2</sub>O", "Photosynthesis", false],
+      [36, "SiO<sub>2</sub> + 2NaOH → Na<sub>2</sub>SiO<sub>3</sub> + H<sub>2</sub>O", "Silica attacked by NaOH", true],
+      [37, "SiO<sub>2</sub> + 4HF → SiF<sub>4</sub> + 2H<sub>2</sub>O", "Silica attacked by HF", true],
+      [38, "2CH<sub>3</sub>Cl + Si —(Cu powder, 570 K)→ (CH<sub>3</sub>)<sub>2</sub>SiCl<sub>2</sub> —(+2H<sub>2</sub>O, −2HCl)→ (CH<sub>3</sub>)<sub>2</sub>Si(OH)<sub>2</sub>", "Followed by condensation polymerisation (−H<sub>2</sub>O) to give straight chain silicone; chain length controlled by adding (CH<sub>3</sub>)<sub>3</sub>SiCl", true]
+    ],
+    wordLines: [
+      "All members when heated in oxygen form oxides (monoxide MO and dioxide MO<sub>2</sub>). SiO only exists at high temperature.",
+      "Carbon, silicon and germanium are not affected by water. Lead is unaffected by water, probably because of a protective oxide film formation.",
+      "Except carbon, all other members react directly with halogen under suitable condition to make halides (MX<sub>2</sub> and MX<sub>4</sub>). Except CCl<sub>4</sub>, other tetrachlorides are easily hydrolysed by water.",
+      "Fullerenes are made by the heating of graphite in an electric arc in the presence of inert gases such as helium or argon.",
+      "Carbon black is obtained by burning hydrocarbons in a limited supply of air. Charcoal and coke are obtained by heating wood or coal respectively at high temperatures in the absence of air.",
+      "Carbon monoxide in water gas or producer gas can undergo further combustion forming carbon dioxide with the liberation of heat.",
+      "CO molecule acts as a donor and reacts with certain metals when heated to form metal carbonyls.",
+      "On commercial scale CO<sub>2</sub> is obtained by heating limestone.",
+      "Being acidic in nature, CO<sub>2</sub> combines with alkalies to form metal carbonates.",
+      "Silica resists the attack by halogens, dihydrogen and most of the acids and metals even at elevated temperatures. However, it is attacked by HF and NaOH.",
+      "When methyl chloride reacts with silicon in the presence of copper as a catalyst at a temperature 573 K various types of methyl substituted chlorosilane of formula MeSiCl<sub>3</sub>, Me<sub>2</sub>SiCl<sub>2</sub>, Me<sub>3</sub>SiCl with small amount of Me<sub>4</sub>Si are formed.",
+      "ZSM-5 (a type of zeolite) is used to convert alcohols directly into gasoline."
+    ]
+  },
+  {
+    id: "g15", navGroup: "p-BLOCK (CLASS 11 & 12)", title: "Group 15: Nitrogen Family", sub: "65 eq + 5 NCERT lines",
+    equations: [
+      [39, "3HNO<sub>2</sub> → HNO<sub>3</sub> + H<sub>2</sub>O + 2NO", "Disproportionation in acid solution", true],
+      [40, "NH<sub>4</sub>Cl(aq) + NaNO<sub>2</sub>(aq) → N<sub>2</sub>(g) + 2H<sub>2</sub>O(l) + NaCl(aq)", "Laboratory preparation of dinitrogen; small amounts of NO and HNO<sub>3</sub> are also formed as impurities and removed by passing the gas through aqueous H<sub>2</sub>SO<sub>4</sub> containing K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub>", true],
+      [41, "(NH<sub>4</sub>)<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> —(Heat)→ N<sub>2</sub> + 4H<sub>2</sub>O + Cr<sub>2</sub>O<sub>3</sub>", "Thermal decomposition of ammonium dichromate", true],
+      [42, "Ba(N<sub>3</sub>)<sub>2</sub> → Ba + 3N<sub>2</sub>", "Thermal decomposition; very pure N<sub>2</sub>", true],
+      [43, "2NaN<sub>3</sub> → 2Na + 3N<sub>2</sub>", "Thermal decomposition of sodium azide", false],
+      [44, "6Li + N<sub>2</sub> —(Heat)→ 2Li<sub>3</sub>N", "Formation of ionic nitride", false],
+      [45, "3Mg + N<sub>2</sub> —(Heat)→ Mg<sub>3</sub>N<sub>2</sub>", "Formation of ionic nitride", false],
+      [46, "N<sub>2</sub>(g) + 3H<sub>2</sub>(g) ⇌ 2NH<sub>3</sub>(g)", "Haber's Process: ~700 K (773 K), 200 × 10<sup>5</sup> Pa, iron oxide + K<sub>2</sub>O + Al<sub>2</sub>O<sub>3</sub>; Δ<sub>f</sub>H° = −46.1 kJ mol<sup>−1</sup>", true],
+      [47, "N<sub>2</sub>(g) + O<sub>2</sub>(g) ⇌ 2NO(g)", "Heat (at about 2000 K)", false],
+      [48, "NH<sub>2</sub>CONH<sub>2</sub> + 2H<sub>2</sub>O → (NH<sub>4</sub>)<sub>2</sub>CO<sub>3</sub> ⇌ 2NH<sub>3</sub> + H<sub>2</sub>O + CO<sub>2</sub>", "Decay of urea", false],
+      [49, "2NH<sub>4</sub>Cl + Ca(OH)<sub>2</sub> → 2NH<sub>3</sub> + 2H<sub>2</sub>O + CaCl<sub>2</sub>", "Small scale preparation of NH<sub>3</sub>", false],
+      [50, "(NH<sub>4</sub>)<sub>2</sub>SO<sub>4</sub> + 2NaOH → 2NH<sub>3</sub> + 2H<sub>2</sub>O + Na<sub>2</sub>SO<sub>4</sub>", "Small scale preparation of NH<sub>3</sub>", false],
+      [51, "NH<sub>3</sub>(g) + H<sub>2</sub>O(l) ⇌ NH<sub>4</sub><sup>+</sup>(aq) + OH<sup>−</sup>(aq)", "Weakly basic aqueous solution", false],
+      [52, "2FeCl<sub>3</sub>(aq) + 3NH<sub>4</sub>OH(aq) → Fe<sub>2</sub>O<sub>3</sub>·xH<sub>2</sub>O(s) + 3NH<sub>4</sub>Cl(aq)", "Brown ppt", false],
+      [53, "ZnSO<sub>4</sub>(aq) + 2NH<sub>4</sub>OH(aq) → Zn(OH)<sub>2</sub>(s) + (NH<sub>4</sub>)<sub>2</sub>SO<sub>4</sub>(aq)", "White ppt", false],
+      [54, "Cu<sup>2+</sup>(aq) + 4NH<sub>3</sub>(aq) ⇌ [Cu(NH<sub>3</sub>)<sub>4</sub>]<sup>2+</sup>(aq)", "Blue → deep blue", true],
+      [55, "Ag<sup>+</sup>(aq) + Cl<sup>−</sup>(aq) → AgCl(s)", "Colourless → white ppt", false],
+      [56, "AgCl(s) + 2NH<sub>3</sub>(aq) → [Ag(NH<sub>3</sub>)<sub>2</sub>]Cl(aq)", "White ppt → colourless", false],
+      [57, "NH<sub>4</sub>NO<sub>3</sub> —(Heat)→ N<sub>2</sub>O + 2H<sub>2</sub>O", "Preparation of N<sub>2</sub>O (colourless gas, neutral)", true],
+      [58, "2NaNO<sub>2</sub> + 2FeSO<sub>4</sub> + 3H<sub>2</sub>SO<sub>4</sub> → Fe<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub> + 2NaHSO<sub>4</sub> + 2H<sub>2</sub>O + 2NO", "Preparation of NO (colourless gas, neutral)", false],
+      [59, "2NO + N<sub>2</sub>O<sub>4</sub> —(250 K)→ 2N<sub>2</sub>O<sub>3</sub>", "Blue solid, acidic", false],
+      [60, "2Pb(NO<sub>3</sub>)<sub>2</sub> —(673 K)→ 4NO<sub>2</sub> + 2PbO + O<sub>2</sub>", "Brown gas, acidic", true],
+      [61, "2NO<sub>2</sub> ⇌ N<sub>2</sub>O<sub>4</sub>", "Cool → / ← Heat (colourless solid/liquid, acidic)", false],
+      [62, "4HNO<sub>3</sub> + P<sub>4</sub>O<sub>10</sub> → 4HPO<sub>3</sub> + 2N<sub>2</sub>O<sub>5</sub>", "Colourless solid, acidic", true],
+      [63, "NaNO<sub>3</sub> + H<sub>2</sub>SO<sub>4</sub> → NaHSO<sub>4</sub> + HNO<sub>3</sub>", "Laboratory preparation of nitric acid", false],
+      [64, "4NH<sub>3</sub>(g) + 5O<sub>2</sub>(g) —(Pt/Rh gauge, 500 K, 9 bar)→ 4NO(g) + 6H<sub>2</sub>O(g)", "Ostwald's process (step 1)", true],
+      [65, "2NO(g) + O<sub>2</sub>(g) ⇌ 2NO<sub>2</sub>(g)", "Ostwald's process (step 2)", false],
+      [66, "3NO<sub>2</sub>(g) + H<sub>2</sub>O(l) → 2HNO<sub>3</sub>(aq) + NO(g)", "Ostwald's process (step 3)", false],
+      [67, "HNO<sub>3</sub>(aq) + H<sub>2</sub>O(l) → H<sub>3</sub>O<sup>+</sup>(aq) + NO<sub>3</sub><sup>−</sup>(aq)", "Strong acid in aqueous solution", false],
+      [68, "3Cu + 8HNO<sub>3</sub>(dilute) → 3Cu(NO<sub>3</sub>)<sub>2</sub> + 2NO + 4H<sub>2</sub>O", "—", true],
+      [69, "Cu + 4HNO<sub>3</sub>(conc.) → Cu(NO<sub>3</sub>)<sub>2</sub> + 2NO<sub>2</sub> + 2H<sub>2</sub>O", "—", true],
+      [70, "4Zn + 10HNO<sub>3</sub>(dilute) → 4Zn(NO<sub>3</sub>)<sub>2</sub> + 5H<sub>2</sub>O + N<sub>2</sub>O", "—", true],
+      [71, "Zn + 4HNO<sub>3</sub>(conc.) → Zn(NO<sub>3</sub>)<sub>2</sub> + 2H<sub>2</sub>O + 2NO<sub>2</sub>", "—", true],
+      [72, "I<sub>2</sub> + 10HNO<sub>3</sub> → 2HIO<sub>3</sub> + 10NO<sub>2</sub> + 4H<sub>2</sub>O", "Iodine oxidised to iodic acid", false],
+      [73, "C + 4HNO<sub>3</sub> → CO<sub>2</sub> + 2H<sub>2</sub>O + 4NO<sub>2</sub>", "Carbon oxidised to carbon dioxide", false],
+      [74, "S<sub>8</sub> + 48HNO<sub>3</sub>(conc.) → 8H<sub>2</sub>SO<sub>4</sub> + 48NO<sub>2</sub> + 16H<sub>2</sub>O", "Sulphur oxidised to H<sub>2</sub>SO<sub>4</sub>", false],
+      [75, "P<sub>4</sub> + 20HNO<sub>3</sub>(conc.) → 4H<sub>3</sub>PO<sub>4</sub> + 20NO<sub>2</sub> + 4H<sub>2</sub>O", "Phosphorus oxidised to phosphoric acid", false],
+      [76, "NO<sub>3</sub><sup>−</sup> + 3Fe<sup>2+</sup> + 4H<sup>+</sup> → NO + 3Fe<sup>3+</sup> + 2H<sub>2</sub>O", "Brown Ring Test (step 1)", true],
+      [77, "[Fe(H<sub>2</sub>O)<sub>6</sub>]<sup>2+</sup> + NO → [Fe(H<sub>2</sub>O)<sub>5</sub>(NO)]<sup>2+</sup> + H<sub>2</sub>O", "Brown Ring Test (brown complex)", true],
+      [78, "P<sub>4</sub> + 3NaOH + 3H<sub>2</sub>O → PH<sub>3</sub> + 3NaH<sub>2</sub>PO<sub>2</sub>", "White P<sub>4</sub> + boiling/conc. NaOH in inert CO<sub>2</sub> atmosphere; sodium hypophosphite", true],
+      [79, "P<sub>4</sub> + 5O<sub>2</sub> → P<sub>4</sub>O<sub>10</sub>", "Dense white fumes", false],
+      [80, "Ca<sub>3</sub>P<sub>2</sub> + 6H<sub>2</sub>O → 3Ca(OH)<sub>2</sub> + 2PH<sub>3</sub>", "Preparation of phosphine", false],
+      [81, "Ca<sub>3</sub>P<sub>2</sub> + 6HCl → 3CaCl<sub>2</sub> + 2PH<sub>3</sub>", "Preparation of phosphine", false],
+      [82, "PH<sub>4</sub>I + KOH → KI + H<sub>2</sub>O + PH<sub>3</sub>", "Purification of phosphine", false],
+      [83, "3CuSO<sub>4</sub> + 2PH<sub>3</sub> → Cu<sub>3</sub>P<sub>2</sub> + 3H<sub>2</sub>SO<sub>4</sub>", "—", false],
+      [84, "3HgCl<sub>2</sub> + 2PH<sub>3</sub> → Hg<sub>3</sub>P<sub>2</sub> + 6HCl", "—", false],
+      [85, "PH<sub>3</sub> + HBr → PH<sub>4</sub>Br", "Weakly basic phosphonium compound", false],
+      [86, "PH<sub>3</sub> + HI → PH<sub>4</sub>I", "Proves basic nature of PH<sub>3</sub>", false],
+      [87, "P<sub>4</sub> + 6Cl<sub>2</sub> → 4PCl<sub>3</sub>", "Dry Cl<sub>2</sub> over heated white P<sub>4</sub>", false],
+      [88, "P<sub>4</sub> + 8SOCl<sub>2</sub> → 4PCl<sub>3</sub> + 4SO<sub>2</sub> + 2S<sub>2</sub>Cl<sub>2</sub>", "Thionyl chloride + white P<sub>4</sub>", true],
+      [89, "PCl<sub>3</sub> + 3H<sub>2</sub>O → H<sub>3</sub>PO<sub>3</sub> + 3HCl", "Hydrolysis in moisture (fumes of HCl)", true],
+      [90, "3CH<sub>3</sub>COOH + PCl<sub>3</sub> → 3CH<sub>3</sub>COCl + H<sub>3</sub>PO<sub>3</sub>", "—", false],
+      [91, "3C<sub>2</sub>H<sub>5</sub>OH + PCl<sub>3</sub> → 3C<sub>2</sub>H<sub>5</sub>Cl + H<sub>3</sub>PO<sub>3</sub>", "—", false],
+      [92, "P<sub>4</sub> + 10Cl<sub>2</sub> → 4PCl<sub>5</sub>", "White P<sub>4</sub> + excess dry Cl<sub>2</sub>", false],
+      [93, "P<sub>4</sub> + 10SO<sub>2</sub>Cl<sub>2</sub> → 4PCl<sub>5</sub> + 10SO<sub>2</sub>", "—", true],
+      [94, "PCl<sub>5</sub> + H<sub>2</sub>O → POCl<sub>3</sub> + 2HCl", "Hydrolysis in moist air (step 1)", true],
+      [95, "POCl<sub>3</sub> + 3H<sub>2</sub>O → H<sub>3</sub>PO<sub>4</sub> + 3HCl", "Hydrolysis in moist air (step 2)", false],
+      [96, "PCl<sub>5</sub> —(Heat)→ PCl<sub>3</sub> + Cl<sub>2</sub>", "Decomposes on stronger heating", false],
+      [97, "C<sub>2</sub>H<sub>5</sub>OH + PCl<sub>5</sub> → C<sub>2</sub>H<sub>5</sub>Cl + POCl<sub>3</sub> + HCl", "—", false],
+      [98, "CH<sub>3</sub>COOH + PCl<sub>5</sub> → CH<sub>3</sub>COCl + POCl<sub>3</sub> + HCl", "—", false],
+      [99, "2Ag + PCl<sub>5</sub> → 2AgCl + PCl<sub>3</sub>", "Finely divided metal on heating", false],
+      [100, "Sn + 2PCl<sub>5</sub> → SnCl<sub>4</sub> + 2PCl<sub>3</sub>", "Finely divided metal on heating", false],
+      [101, "PCl<sub>5</sub> + D<sub>2</sub>O → POCl<sub>3</sub> + 2DCl", "Hydrolysis in heavy water", false],
+      [102, "4H<sub>3</sub>PO<sub>3</sub> → 3H<sub>3</sub>PO<sub>4</sub> + PH<sub>3</sub>", "Disproportionation on heating", true],
+      [103, "4AgNO<sub>3</sub> + 2H<sub>2</sub>O + H<sub>3</sub>PO<sub>2</sub> → 4Ag + 4HNO<sub>3</sub> + H<sub>3</sub>PO<sub>4</sub>", "Reducing action of hypophosphorous acid", true]
+    ],
+    wordLines: [
+      "All these elements react with metals to form their binary compounds exhibiting −3 oxidation state, such as, Ca<sub>3</sub>N<sub>2</sub> (calcium nitride), Ca<sub>3</sub>P<sub>2</sub> (calcium phosphide), Na<sub>3</sub>As (sodium arsenide), Zn<sub>3</sub>Sb<sub>2</sub> (zinc antimonide) and Mg<sub>3</sub>Bi<sub>2</sub> (magnesium bismuthide).",
+      "Some metals (e.g., Cr, Al) do not dissolve in concentrated nitric acid because of the formation of a passive film of oxide on the surface.",
+      "Red phosphorus is obtained by heating white phosphorus at 573 K in an inert atmosphere for several days. α-Black phosphorus is formed when red phosphorus is heated in a sealed tube at 803 K. β-Black phosphorus is prepared by heating white phosphorus at 473 K under high pressure.",
+      "PH<sub>3</sub> explodes in contact with traces of oxidising agents like HNO<sub>3</sub>, Cl<sub>2</sub> and Br<sub>2</sub> vapours. The solution of PH<sub>3</sub> in water decomposes in presence of light giving red phosphorus and H<sub>2</sub>.",
+      "Preparation of oxoacids of phosphorus: H<sub>3</sub>PO<sub>2</sub> (white P<sub>4</sub> + alkali); H<sub>3</sub>PO<sub>3</sub> (P<sub>2</sub>O<sub>3</sub> + H<sub>2</sub>O); H<sub>4</sub>P<sub>2</sub>O<sub>5</sub> (PCl<sub>3</sub> + H<sub>3</sub>PO<sub>3</sub>); H<sub>4</sub>P<sub>2</sub>O<sub>6</sub> (red P<sub>4</sub> + alkali); H<sub>3</sub>PO<sub>4</sub> (P<sub>4</sub>O<sub>10</sub> + H<sub>2</sub>O); H<sub>4</sub>P<sub>2</sub>O<sub>7</sub> (heat phosphoric acid); (HPO<sub>3</sub>)<sub>n</sub> (phosphorus acid + Br<sub>2</sub>, heat in a sealed tube)."
+    ]
+  },
+  {
+    id: "g16", navGroup: "p-BLOCK (CLASS 11 & 12)", title: "Group 16: Oxygen Family", sub: "42 eq + 4 NCERT lines",
+    equations: [
+      [104, "2Se<sub>2</sub>Cl<sub>2</sub> → SeCl<sub>4</sub> + 3Se", "Disproportionation of dimeric halide", false],
+      [105, "2KClO<sub>3</sub> —(Heat, MnO<sub>2</sub>)→ 2KCl + 3O<sub>2</sub>", "Laboratory preparation of dioxygen", true],
+      [106, "2Ag<sub>2</sub>O(s) → 4Ag(s) + O<sub>2</sub>(g)", "Thermal decomposition", false],
+      [107, "2HgO(s) → 2Hg(l) + O<sub>2</sub>(g)", "Thermal decomposition", false],
+      [108, "2Pb<sub>3</sub>O<sub>4</sub>(s) → 6PbO(s) + O<sub>2</sub>(g)", "Thermal decomposition", false],
+      [109, "2PbO<sub>2</sub>(s) → 2PbO(s) + O<sub>2</sub>(g)", "Thermal decomposition", false],
+      [110, "2H<sub>2</sub>O<sub>2</sub>(aq) → 2H<sub>2</sub>O(l) + O<sub>2</sub>(g)", "Catalysts: finely divided metals, MnO<sub>2</sub>", false],
+      [111, "2Ca + O<sub>2</sub> → 2CaO", "—", false],
+      [112, "4Al + 3O<sub>2</sub> → 2Al<sub>2</sub>O<sub>3</sub>", "—", false],
+      [113, "P<sub>4</sub> + 5O<sub>2</sub> → P<sub>4</sub>O<sub>10</sub>", "—", false],
+      [114, "C + O<sub>2</sub> → CO<sub>2</sub>", "—", false],
+      [115, "2ZnS + 3O<sub>2</sub> → 2ZnO + 2SO<sub>2</sub>", "—", false],
+      [116, "CH<sub>4</sub> + 2O<sub>2</sub> → CO<sub>2</sub> + 2H<sub>2</sub>O", "—", false],
+      [117, "2SO<sub>2</sub> + O<sub>2</sub> —(V<sub>2</sub>O<sub>5</sub>)→ 2SO<sub>3</sub>", "Catalytic oxidation", false],
+      [118, "4HCl + O<sub>2</sub> —(CuCl<sub>2</sub>)→ 2Cl<sub>2</sub> + 2H<sub>2</sub>O", "Catalytic oxidation", false],
+      [119, "SO<sub>2</sub> + H<sub>2</sub>O → H<sub>2</sub>SO<sub>3</sub>", "Acidic oxide", false],
+      [120, "CaO + H<sub>2</sub>O → Ca(OH)<sub>2</sub>", "Basic oxide", false],
+      [121, "Al<sub>2</sub>O<sub>3</sub>(s) + 6HCl(aq) + 9H<sub>2</sub>O(l) → 2[Al(H<sub>2</sub>O)<sub>6</sub>]<sup>3+</sup>(aq) + 6Cl<sup>−</sup>(aq)", "Amphoteric oxide with acid", true],
+      [122, "Al<sub>2</sub>O<sub>3</sub>(s) + 6NaOH(aq) + 3H<sub>2</sub>O(l) → 2Na<sub>3</sub>[Al(OH)<sub>6</sub>](aq)", "Amphoteric oxide with alkali", true],
+      [123, "3O<sub>2</sub> → 2O<sub>3</sub>", "Silent electrical discharge; ΔH°(298 K) = +142 kJ mol<sup>−1</sup>", true],
+      [124, "O<sub>3</sub> → O<sub>2</sub> + O", "Liberates nascent oxygen", false],
+      [125, "PbS(s) + 4O<sub>3</sub>(g) → PbSO<sub>4</sub>(s) + 4O<sub>2</sub>(g)", "Oxidising action of ozone", true],
+      [126, "2I<sup>−</sup>(aq) + H<sub>2</sub>O(l) + O<sub>3</sub>(g) → 2OH<sup>−</sup>(aq) + I<sub>2</sub>(s) + O<sub>2</sub>(g)", "Oxidising action of ozone", true],
+      [127, "NO(g) + O<sub>3</sub>(g) → NO<sub>2</sub>(g) + O<sub>2</sub>(g)", "Depletion of ozone layer", false],
+      [128, "S(s) + O<sub>2</sub>(g) → SO<sub>2</sub>(g)", "Together with 6–8% SO<sub>3</sub>", false],
+      [129, "SO<sub>3</sub><sup>2−</sup>(aq) + 2H<sup>+</sup>(aq) → H<sub>2</sub>O(l) + SO<sub>2</sub>(g)", "Laboratory preparation of SO<sub>2</sub>", false],
+      [130, "4FeS<sub>2</sub>(s) + 11O<sub>2</sub>(g) → 2Fe<sub>2</sub>O<sub>3</sub>(s) + 8SO<sub>2</sub>(g)", "Industrial roasting of sulphide ores", false],
+      [131, "SO<sub>2</sub>(g) + H<sub>2</sub>O(l) ⇌ H<sub>2</sub>SO<sub>3</sub>(aq)", "Sulphurous acid", false],
+      [132, "2NaOH + SO<sub>2</sub> → Na<sub>2</sub>SO<sub>3</sub> + H<sub>2</sub>O", "Sodium sulphite", false],
+      [133, "Na<sub>2</sub>SO<sub>3</sub> + H<sub>2</sub>O + SO<sub>2</sub> → 2NaHSO<sub>3</sub>", "Sodium hydrogen sulphite", false],
+      [134, "SO<sub>2</sub>(g) + Cl<sub>2</sub>(g) → SO<sub>2</sub>Cl<sub>2</sub>(l)", "Charcoal catalyst; sulphuryl chloride", false],
+      [135, "2SO<sub>2</sub>(g) + O<sub>2</sub>(g) —(V<sub>2</sub>O<sub>5</sub>)→ 2SO<sub>3</sub>(g)", "Contact process: 2 bar, 720 K; Δ<sub>r</sub>H° = −196.6 kJ mol<sup>−1</sup>", true],
+      [136, "2Fe<sup>3+</sup> + SO<sub>2</sub> + 2H<sub>2</sub>O → 2Fe<sup>2+</sup> + SO<sub>4</sub><sup>2−</sup> + 4H<sup>+</sup>", "Reducing action of moist SO<sub>2</sub>", true],
+      [137, "5SO<sub>2</sub> + 2MnO<sub>4</sub><sup>−</sup> + 2H<sub>2</sub>O → 5SO<sub>4</sub><sup>2−</sup> + 4H<sup>+</sup> + 2Mn<sup>2+</sup>", "Decolourises acidified KMnO<sub>4</sub> (test for SO<sub>2</sub>)", true],
+      [138, "SO<sub>3</sub> + H<sub>2</sub>SO<sub>4</sub> → H<sub>2</sub>S<sub>2</sub>O<sub>7</sub>", "Oleum", false],
+      [139, "H<sub>2</sub>SO<sub>4</sub>(aq) + H<sub>2</sub>O(l) → H<sub>3</sub>O<sup>+</sup>(aq) + HSO<sub>4</sub><sup>−</sup>(aq)", "K<sub>a1</sub> > 10 (very large)", false],
+      [140, "HSO<sub>4</sub><sup>−</sup>(aq) + H<sub>2</sub>O(l) → H<sub>3</sub>O<sup>+</sup>(aq) + SO<sub>4</sub><sup>2−</sup>(aq)", "K<sub>a2</sub> = 1.2 × 10<sup>−2</sup>", false],
+      [141, "2MX + H<sub>2</sub>SO<sub>4</sub> → 2HX + M<sub>2</sub>SO<sub>4</sub>", "X = F, Cl, NO<sub>3</sub>; M = Metal (low volatility)", false],
+      [142, "C<sub>12</sub>H<sub>22</sub>O<sub>11</sub> —(H<sub>2</sub>SO<sub>4</sub>)→ 12C + 11H<sub>2</sub>O", "Dehydrating / charring action on carbohydrates", true],
+      [143, "Cu + 2H<sub>2</sub>SO<sub>4</sub>(conc.) → CuSO<sub>4</sub> + SO<sub>2</sub> + 2H<sub>2</sub>O", "Oxidising action of hot conc. H<sub>2</sub>SO<sub>4</sub>", false],
+      [144, "3S + 2H<sub>2</sub>SO<sub>4</sub>(conc.) → 3SO<sub>2</sub> + 2H<sub>2</sub>O", "Oxidising action of hot conc. H<sub>2</sub>SO<sub>4</sub> [NCERT print; balanced: S + 2H<sub>2</sub>SO<sub>4</sub> → 3SO<sub>2</sub> + 2H<sub>2</sub>O]", false],
+      [145, "C + 2H<sub>2</sub>SO<sub>4</sub>(conc.) → CO<sub>2</sub> + 2SO<sub>2</sub> + 2H<sub>2</sub>O", "Oxidising action of hot conc. H<sub>2</sub>SO<sub>4</sub>", false]
+    ],
+    wordLines: [
+      "Electrolysis of water leads to the release of hydrogen at the cathode and oxygen at the anode.",
+      "Dioxygen directly reacts with nearly all metals and non-metals except some metals (e.g., Au, Pt) and some noble gases.",
+      "When ozone reacts with an excess of potassium iodide solution buffered with a borate buffer (pH 9.2), iodine is liberated which can be titrated against a standard solution of sodium thiosulphate.",
+      "Dilution of oleum with water gives H<sub>2</sub>SO<sub>4</sub> of the desired concentration."
+    ]
+  },
+  {
+    id: "g17", navGroup: "p-BLOCK (CLASS 11 & 12)", title: "Group 17: The Halogens", sub: "49 eq + 5 NCERT lines",
+    equations: [
+      [146, "F<sub>2</sub> + 2X<sup>−</sup> → 2F<sup>−</sup> + X<sub>2</sub>", "X = Cl, Br or I", false],
+      [147, "Cl<sub>2</sub> + 2X<sup>−</sup> → 2Cl<sup>−</sup> + X<sub>2</sub>", "X = Br or I", false],
+      [148, "Br<sub>2</sub> + 2I<sup>−</sup> → 2Br<sup>−</sup> + I<sub>2</sub>", "—", false],
+      [149, "2F<sub>2</sub>(g) + 2H<sub>2</sub>O(l) → 4H<sup>+</sup>(aq) + 4F<sup>−</sup>(aq) + O<sub>2</sub>(g)", "Fluorine oxidises water to oxygen", true],
+      [150, "X<sub>2</sub>(g) + H<sub>2</sub>O(l) → HX(aq) + HOX(aq)", "X = Cl or Br", false],
+      [151, "4I<sup>−</sup>(aq) + 4H<sup>+</sup>(aq) + O<sub>2</sub>(g) → 2I<sub>2</sub>(s) + 2H<sub>2</sub>O(l)", "Oxidation of I<sup>−</sup> in acidic medium", true],
+      [152, "Mg(s) + Br<sub>2</sub>(l) → MgBr<sub>2</sub>(s)", "—", false],
+      [153, "MnO<sub>2</sub> + 4HCl → MnCl<sub>2</sub> + Cl<sub>2</sub> + 2H<sub>2</sub>O", "Heating MnO<sub>2</sub> with conc. HCl", false],
+      [154, "4NaCl + MnO<sub>2</sub> + 4H<sub>2</sub>SO<sub>4</sub> → MnCl<sub>2</sub> + 4NaHSO<sub>4</sub> + 2H<sub>2</sub>O + Cl<sub>2</sub>", "Common salt + conc. H<sub>2</sub>SO<sub>4</sub>", false],
+      [155, "2KMnO<sub>4</sub> + 16HCl → 2KCl + 2MnCl<sub>2</sub> + 8H<sub>2</sub>O + 5Cl<sub>2</sub>", "Action of HCl on KMnO<sub>4</sub>", false],
+      [156, "4HCl + O<sub>2</sub> —(CuCl<sub>2</sub>, 723 K)→ 2Cl<sub>2</sub> + 2H<sub>2</sub>O", "Deacon's process", true],
+      [157, "2Al + 3Cl<sub>2</sub> → 2AlCl<sub>3</sub>", "—", false],
+      [158, "2Na + Cl<sub>2</sub> → 2NaCl", "—", false],
+      [159, "2Fe + 3Cl<sub>2</sub> → 2FeCl<sub>3</sub>", "—", false],
+      [160, "P<sub>4</sub> + 6Cl<sub>2</sub> → 4PCl<sub>3</sub>", "—", false],
+      [161, "S<sub>8</sub> + 4Cl<sub>2</sub> → 4S<sub>2</sub>Cl<sub>2</sub>", "—", false],
+      [162, "H<sub>2</sub> + Cl<sub>2</sub> → 2HCl", "—", false],
+      [163, "H<sub>2</sub>S + Cl<sub>2</sub> → 2HCl + S", "—", false],
+      [164, "C<sub>10</sub>H<sub>16</sub> + 8Cl<sub>2</sub> → 16HCl + 10C", "—", false],
+      [165, "8NH<sub>3</sub>(excess) + 3Cl<sub>2</sub> → 6NH<sub>4</sub>Cl + N<sub>2</sub>", "Excess ammonia", true],
+      [166, "NH<sub>3</sub> + 3Cl<sub>2</sub>(excess) → NCl<sub>3</sub> + 3HCl", "Excess chlorine (explosive NCl<sub>3</sub>)", true],
+      [167, "2NaOH + Cl<sub>2</sub> → NaCl + NaOCl + H<sub>2</sub>O", "Cold and dilute alkali", true],
+      [168, "6NaOH + 3Cl<sub>2</sub> → 5NaCl + NaClO<sub>3</sub> + 3H<sub>2</sub>O", "Hot and conc. alkali (disproportionation)", true],
+      [169, "2Ca(OH)<sub>2</sub> + 2Cl<sub>2</sub> → Ca(OCl)<sub>2</sub> + CaCl<sub>2</sub> + 2H<sub>2</sub>O", "Dry slaked lime → bleaching powder", true],
+      [170, "CH<sub>4</sub> + Cl<sub>2</sub> —(UV)→ CH<sub>3</sub>Cl + HCl", "Methane → Methyl chloride", false],
+      [171, "C<sub>2</sub>H<sub>4</sub> + Cl<sub>2</sub> —(Room temp.)→ C<sub>2</sub>H<sub>4</sub>Cl<sub>2</sub>", "Ethene → 1,2-Dichloroethane", false],
+      [172, "2FeSO<sub>4</sub> + H<sub>2</sub>SO<sub>4</sub> + Cl<sub>2</sub> → Fe<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub> + 2HCl", "Ferrous to ferric", false],
+      [173, "Na<sub>2</sub>SO<sub>3</sub> + Cl<sub>2</sub> + H<sub>2</sub>O → Na<sub>2</sub>SO<sub>4</sub> + 2HCl", "Sulphite to sulphate", false],
+      [174, "SO<sub>2</sub> + 2H<sub>2</sub>O + Cl<sub>2</sub> → H<sub>2</sub>SO<sub>4</sub> + 2HCl", "Sulphur dioxide to sulphuric acid", false],
+      [175, "I<sub>2</sub> + 6H<sub>2</sub>O + 5Cl<sub>2</sub> → 2HIO<sub>3</sub> + 10HCl", "Iodine to iodic acid", false],
+      [176, "Cl<sub>2</sub> + H<sub>2</sub>O → 2HCl + O", "Coloured substance + O → Colourless substance (permanent bleaching)", false],
+      [177, "NaCl + H<sub>2</sub>SO<sub>4</sub> —(420 K)→ NaHSO<sub>4</sub> + HCl", "Laboratory preparation of HCl", false],
+      [178, "NaHSO<sub>4</sub> + NaCl —(823 K)→ Na<sub>2</sub>SO<sub>4</sub> + HCl", "Laboratory preparation of HCl", false],
+      [179, "HCl(g) + H<sub>2</sub>O(l) → H<sub>3</sub>O<sup>+</sup>(aq) + Cl<sup>−</sup>(aq)", "K<sub>a</sub> = 10<sup>7</sup>", false],
+      [180, "NH<sub>3</sub> + HCl → NH<sub>4</sub>Cl", "White fumes", false],
+      [181, "Au + 4H<sup>+</sup> + NO<sub>3</sub><sup>−</sup> + 4Cl<sup>−</sup> → AuCl<sub>4</sub><sup>−</sup> + NO + 2H<sub>2</sub>O", "Aqua regia (3 parts conc. HCl + 1 part conc. HNO<sub>3</sub>)", true],
+      [182, "3Pt + 16H<sup>+</sup> + 4NO<sub>3</sub><sup>−</sup> + 18Cl<sup>−</sup> → 3PtCl<sub>6</sub><sup>2−</sup> + 4NO + 8H<sub>2</sub>O", "Aqua regia", true],
+      [183, "Na<sub>2</sub>CO<sub>3</sub> + 2HCl → 2NaCl + H<sub>2</sub>O + CO<sub>2</sub>", "—", false],
+      [184, "NaHCO<sub>3</sub> + HCl → NaCl + H<sub>2</sub>O + CO<sub>2</sub>", "—", false],
+      [185, "Na<sub>2</sub>SO<sub>3</sub> + 2HCl → 2NaCl + H<sub>2</sub>O + SO<sub>2</sub>", "—", false],
+      [186, "Fe + 2HCl → FeCl<sub>2</sub> + H<sub>2</sub>", "Liberation of H<sub>2</sub> prevents formation of FeCl<sub>3</sub>", false],
+      [187, "Cl<sub>2</sub> + F<sub>2</sub> —(437 K, equal volume)→ 2ClF", "Interhalogen preparation", false],
+      [188, "Cl<sub>2</sub> + 3F<sub>2</sub> —(573 K, excess)→ 2ClF<sub>3</sub>", "Interhalogen preparation", false],
+      [189, "I<sub>2</sub> + Cl<sub>2</sub> —(equimolar)→ 2ICl", "Interhalogen preparation", false],
+      [190, "I<sub>2</sub> + 3Cl<sub>2</sub> —(excess)→ 2ICl<sub>3</sub>", "Interhalogen preparation", false],
+      [191, "Br<sub>2</sub> + 3F<sub>2</sub> —(diluted with water)→ 2BrF<sub>3</sub>", "Interhalogen preparation", false],
+      [192, "Br<sub>2</sub> + 5F<sub>2</sub> —(excess)→ 2BrF<sub>5</sub>", "Interhalogen preparation", false],
+      [193, "XX′ + H<sub>2</sub>O → HX′ + HOX", "Hydrolysis of interhalogen", true],
+      [194, "U(s) + 3ClF<sub>3</sub>(l) → UF<sub>6</sub>(g) + 3ClF(g)", "Enrichment of <sup>235</sup>U", true]
+    ],
+    wordLines: [
+      "O<sub>2</sub>F<sub>2</sub> oxidises plutonium to PuF<sub>6</sub> and the reaction is used in removing plutonium as PuF<sub>6</sub> from spent nuclear fuel.",
+      "I<sub>2</sub>O<sub>5</sub> is a very good oxidising agent and is used in the estimation of carbon monoxide.",
+      "Chlorine is obtained by the electrolysis of brine (concentrated NaCl solution). Chlorine is liberated at anode.",
+      "Chlorine water on standing loses its yellow colour due to the formation of HCl and HOCl. Hypochlorous acid (HOCl) so formed, gives nascent oxygen which is responsible for oxidising and bleaching properties of chlorine.",
+      "All interhalogen compounds undergo hydrolysis giving halide ion derived from the smaller halogen and a hypohalite (when XX′), halite (when XX′<sub>3</sub>), halate (when XX′<sub>5</sub>) and perhalate (when XX′<sub>7</sub>) anion derived from the larger halogen."
+    ]
+  },
+  {
+    id: "g18", navGroup: "p-BLOCK (CLASS 11 & 12)", title: "Group 18: Noble Gases", sub: "13 eq + 1 NCERT line",
+    equations: [
+      [195, "<sup>226</sup><sub>88</sub>Ra → <sup>222</sup><sub>86</sub>Rn + <sup>4</sup><sub>2</sub>He", "Radioactive decay", false],
+      [196, "Xe(g) + F<sub>2</sub>(g) —(673 K, 1 bar)→ XeF<sub>2</sub>(s)", "Xenon in excess", true],
+      [197, "Xe(g) + 2F<sub>2</sub>(g) —(873 K, 7 bar)→ XeF<sub>4</sub>(s)", "1 : 5 ratio", true],
+      [198, "Xe(g) + 3F<sub>2</sub>(g) —(573 K, 60–70 bar)→ XeF<sub>6</sub>(s)", "1 : 20 ratio", true],
+      [199, "XeF<sub>4</sub> + O<sub>2</sub>F<sub>2</sub> —(143 K)→ XeF<sub>6</sub> + O<sub>2</sub>", "—", false],
+      [200, "2XeF<sub>2</sub>(s) + 2H<sub>2</sub>O(l) → 2Xe(g) + 4HF(aq) + O<sub>2</sub>(g)", "Hydrolysis of XeF<sub>2</sub>", true],
+      [201, "XeF<sub>2</sub> + PF<sub>5</sub> → [XeF]<sup>+</sup>[PF<sub>6</sub>]<sup>−</sup>", "With fluoride ion acceptor", false],
+      [202, "XeF<sub>4</sub> + SbF<sub>5</sub> → [XeF<sub>3</sub>]<sup>+</sup>[SbF<sub>6</sub>]<sup>−</sup>", "With fluoride ion acceptor", false],
+      [203, "XeF<sub>6</sub> + MF → M<sup>+</sup>[XeF<sub>7</sub>]<sup>−</sup>", "M = Na, K, Rb or Cs (fluoride ion donor)", false],
+      [204, "6XeF<sub>4</sub> + 12H<sub>2</sub>O → 4Xe + 2XeO<sub>3</sub> + 24HF + 3O<sub>2</sub>", "Hydrolysis of XeF<sub>4</sub>", true],
+      [205, "XeF<sub>6</sub> + 3H<sub>2</sub>O → XeO<sub>3</sub> + 6HF", "Complete hydrolysis of XeF<sub>6</sub>", true],
+      [206, "XeF<sub>6</sub> + H<sub>2</sub>O → XeOF<sub>4</sub> + 2HF", "Partial hydrolysis of XeF<sub>6</sub>", true],
+      [207, "XeF<sub>6</sub> + 2H<sub>2</sub>O → XeO<sub>2</sub>F<sub>2</sub> + 4HF", "Partial hydrolysis of XeF<sub>6</sub>", true]
+    ],
+    wordLines: [
+      "Neil Bartlett first prepared a red compound formulated as O<sub>2</sub><sup>+</sup>PtF<sub>6</sub><sup>−</sup>, and then prepared another red colour compound Xe<sup>+</sup>PtF<sub>6</sub><sup>−</sup> by mixing PtF<sub>6</sub> and xenon."
+    ]
+  },
+  {
+    id: "df_eq", navGroup: "d- & f-BLOCK (CLASS 12)", title: "d- & f-Block: Equations", sub: "51 eq",
+    equations: [
+      [1, "2Cu<sup>2+</sup> + 4I<sup>−</sup> → Cu<sub>2</sub>I<sub>2</sub>(s) + I<sub>2</sub>", "—", true],
+      [2, "2Cu<sup>+</sup> → Cu<sup>2+</sup> + Cu", "—", true],
+      [3, "2Cr<sup>2+</sup>(aq) + 2H<sup>+</sup>(aq) → 2Cr<sup>3+</sup>(aq) + H<sub>2</sub>(g)", "—", false],
+      [4, "2I<sup>−</sup> + S<sub>2</sub>O<sub>8</sub><sup>2−</sup> → I<sub>2</sub> + 2SO<sub>4</sub><sup>2−</sup>", "Iron(III) catalyses", true],
+      [5, "2Fe<sup>3+</sup> + 2I<sup>−</sup> → 2Fe<sup>2+</sup> + I<sub>2</sub>", "—", false],
+      [6, "2Fe<sup>2+</sup> + S<sub>2</sub>O<sub>8</sub><sup>2−</sup> → 2Fe<sup>3+</sup> + 2SO<sub>4</sub><sup>2−</sup>", "—", false],
+      [7, "3MnO<sub>4</sub><sup>2−</sup> + 4H<sup>+</sup> → 2MnO<sub>4</sub><sup>−</sup> + MnO<sub>2</sub> + 2H<sub>2</sub>O", "—", true],
+      [8, "4FeCr<sub>2</sub>O<sub>4</sub> + 8Na<sub>2</sub>CO<sub>3</sub> + 7O<sub>2</sub> → 8Na<sub>2</sub>CrO<sub>4</sub> + 2Fe<sub>2</sub>O<sub>3</sub> + 8CO<sub>2</sub>", "—", true],
+      [9, "2Na<sub>2</sub>CrO<sub>4</sub> + 2H<sup>+</sup> → Na<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> + 2Na<sup>+</sup> + H<sub>2</sub>O", "Yellow → orange", true],
+      [10, "Na<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> + 2KCl → K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> + 2NaCl", "—", false],
+      [11, "2CrO<sub>4</sub><sup>2−</sup> + 2H<sup>+</sup> → Cr<sub>2</sub>O<sub>7</sub><sup>2−</sup> + H<sub>2</sub>O", "—", false],
+      [12, "Cr<sub>2</sub>O<sub>7</sub><sup>2−</sup> + 2OH<sup>−</sup> → 2CrO<sub>4</sub><sup>2−</sup> + H<sub>2</sub>O", "—", false],
+      [13, "Cr<sub>2</sub>O<sub>7</sub><sup>2−</sup> + 14H<sup>+</sup> + 6e<sup>−</sup> → 2Cr<sup>3+</sup> + 7H<sub>2</sub>O", "E = 1.33 V", true],
+      [14, "6I<sup>−</sup> → 3I<sub>2</sub> + 6e<sup>−</sup>", "—", false],
+      [15, "3Sn<sup>2+</sup> → 3Sn<sup>4+</sup> + 6e<sup>−</sup>", "—", false],
+      [16, "3H<sub>2</sub>S → 6H<sup>+</sup> + 3S + 6e<sup>−</sup>", "—", false],
+      [17, "6Fe<sup>2+</sup> → 6Fe<sup>3+</sup> + 6e<sup>−</sup>", "—", false],
+      [18, "Cr<sub>2</sub>O<sub>7</sub><sup>2−</sup> + 14H<sup>+</sup> + 6Fe<sup>2+</sup> → 2Cr<sup>3+</sup> + 6Fe<sup>3+</sup> + 7H<sub>2</sub>O", "—", true],
+      [19, "2MnO<sub>2</sub> + 4KOH + O<sub>2</sub> → 2K<sub>2</sub>MnO<sub>4</sub> + 2H<sub>2</sub>O", "—", true],
+      [20, "3MnO<sub>4</sub><sup>2−</sup> + 4H<sup>+</sup> → 2MnO<sub>4</sub><sup>−</sup> + MnO<sub>2</sub> + 2H<sub>2</sub>O", "—", false],
+      [21, "MnO<sub>2</sub> → MnO<sub>4</sub><sup>2−</sup>", "Manganate ion: fused with KOH, oxidised with air or KNO<sub>3</sub>", false],
+      [22, "MnO<sub>4</sub><sup>2−</sup> → MnO<sub>4</sub><sup>−</sup>", "Permanganate ion: electrolytic oxidation in alkaline solution", false],
+      [23, "2Mn<sup>2+</sup> + 5S<sub>2</sub>O<sub>8</sub><sup>2−</sup> + 8H<sub>2</sub>O → 2MnO<sub>4</sub><sup>−</sup> + 10SO<sub>4</sub><sup>2−</sup> + 16H<sup>+</sup>", "—", true],
+      [24, "2KMnO<sub>4</sub> → K<sub>2</sub>MnO<sub>4</sub> + MnO<sub>2</sub> + O<sub>2</sub>", "Heated, 513 K", true],
+      [25, "5C<sub>2</sub>O<sub>4</sub><sup>2−</sup> → 10CO<sub>2</sub> + 10e<sup>−</sup>", "—", false],
+      [26, "5Fe<sup>2+</sup> → 5Fe<sup>3+</sup> + 5e<sup>−</sup>", "—", false],
+      [27, "5NO<sub>2</sub><sup>−</sup> + 5H<sub>2</sub>O → 5NO<sub>3</sub><sup>−</sup> + 10H<sup>+</sup> + 10e<sup>−</sup>", "—", false],
+      [28, "10I<sup>−</sup> → 5I<sub>2</sub> + 10e<sup>−</sup>", "—", false],
+      [29, "MnO<sub>4</sub><sup>−</sup> + e<sup>−</sup> → MnO<sub>4</sub><sup>2−</sup>", "E = +0.56 V", false],
+      [30, "MnO<sub>4</sub><sup>−</sup> + 4H<sup>+</sup> + 3e<sup>−</sup> → MnO<sub>2</sub> + 2H<sub>2</sub>O", "E = +1.69 V", false],
+      [31, "MnO<sub>4</sub><sup>−</sup> + 8H<sup>+</sup> + 5e<sup>−</sup> → Mn<sup>2+</sup> + 4H<sub>2</sub>O", "E = +1.52 V", false],
+      [32, "10I<sup>−</sup> + 2MnO<sub>4</sub><sup>−</sup> + 16H<sup>+</sup> → 2Mn<sup>2+</sup> + 8H<sub>2</sub>O + 5I<sub>2</sub>", "—", true],
+      [33, "5Fe<sup>2+</sup> + MnO<sub>4</sub><sup>−</sup> + 8H<sup>+</sup> → Mn<sup>2+</sup> + 4H<sub>2</sub>O + 5Fe<sup>3+</sup>", "—", false],
+      [34, "5C<sub>2</sub>O<sub>4</sub><sup>2−</sup> + 2MnO<sub>4</sub><sup>−</sup> + 16H<sup>+</sup> → 2Mn<sup>2+</sup> + 8H<sub>2</sub>O + 10CO<sub>2</sub>", "333 K", true],
+      [35, "H<sub>2</sub>S → 2H<sup>+</sup> + S<sup>2−</sup>", "—", false],
+      [36, "5S<sup>2−</sup> + 2MnO<sub>4</sub><sup>−</sup> + 16H<sup>+</sup> → 2Mn<sup>2+</sup> + 8H<sub>2</sub>O + 5S", "—", false],
+      [37, "5SO<sub>3</sub><sup>2−</sup> + 2MnO<sub>4</sub><sup>−</sup> + 6H<sup>+</sup> → 2Mn<sup>2+</sup> + 3H<sub>2</sub>O + 5SO<sub>4</sub><sup>2−</sup>", "—", false],
+      [38, "5NO<sub>2</sub><sup>−</sup> + 2MnO<sub>4</sub><sup>−</sup> + 6H<sup>+</sup> → 2Mn<sup>2+</sup> + 5NO<sub>3</sub><sup>−</sup> + 3H<sub>2</sub>O", "—", false],
+      [39, "2MnO<sub>4</sub><sup>−</sup> + H<sub>2</sub>O + I<sup>−</sup> → 2MnO<sub>2</sub> + 2OH<sup>−</sup> + IO<sub>3</sub><sup>−</sup>", "—", true],
+      [40, "8MnO<sub>4</sub><sup>−</sup> + 3S<sub>2</sub>O<sub>3</sub><sup>2−</sup> + H<sub>2</sub>O → 8MnO<sub>2</sub> + 6SO<sub>4</sub><sup>2−</sup> + 2OH<sup>−</sup>", "—", true],
+      [41, "2MnO<sub>4</sub><sup>−</sup> + 3Mn<sup>2+</sup> + 2H<sub>2</sub>O → 5MnO<sub>2</sub> + 4H<sup>+</sup>", "ZnSO<sub>4</sub> or ZnO catalyses", true],
+      [42, "Ln + O<sub>2</sub> → Ln<sub>2</sub>O<sub>3</sub>", "Burns", false],
+      [43, "Ln + S → Ln<sub>2</sub>S<sub>3</sub>", "Heated", false],
+      [44, "Ln + N → LnN", "Heated", false],
+      [45, "Ln + C → LnC<sub>2</sub>", "2773 K", true],
+      [46, "Ln + halogens → LnX<sub>3</sub>", "—", false],
+      [47, "Ln + H<sub>2</sub>O → Ln(OH)<sub>3</sub> + H<sub>2</sub>", "—", false],
+      [48, "Ln + acids → H<sub>2</sub>", "—", false],
+      [49, "Metals + hydrogen → combine", "Gently heated", false],
+      [50, "Metals + carbon → Ln<sub>3</sub>C, Ln<sub>2</sub>C<sub>3</sub> and LnC<sub>2</sub>", "Heated", true],
+      [51, "Ln<sup>3+</sup>(aq) + 3e<sup>−</sup> → Ln(s)", "E = −2.2 to −2.4 V; Eu −2.0 V", true]
+    ],
+    wordLines: []
+  },
+  {
+    id: "df_desc", navGroup: "d- & f-BLOCK (CLASS 12)", title: "d- & f-Block: Descriptive Lines", sub: "11 NCERT lines",
+    equations: [],
+    wordLines: [
+      "Metals + oxygen at high temperature → oxides.",
+      "Mn<sub>2</sub>O<sub>7</sub> gives HMnO<sub>4</sub>; CrO<sub>3</sub> gives H<sub>2</sub>CrO<sub>4</sub> and H<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub>.",
+      "V<sub>2</sub>O<sub>5</sub> with alkalies gives VO<sub>4</sub><sup>3−</sup>; with acids gives VO<sub>2</sub><sup>+</sup>. V<sub>2</sub>O<sub>4</sub> dissolves in acids to give VO<sup>2+</sup> salts.",
+      "Cu reacts only with oxidising acids (nitric and hot concentrated sulphuric), the acids being reduced.",
+      "Ferrates(VI), FeO<sub>4</sub><sup>2−</sup>, form in alkaline media and readily decompose to Fe<sub>2</sub>O<sub>3</sub> and O<sub>2</sub>.",
+      "Vanadium(V) halides other than VF<sub>5</sub> undergo hydrolysis to give oxohalides, VOX<sub>3</sub>.",
+      "Permanganate at [H<sup>+</sup>] = 1 should oxidise water; very slow unless Mn<sup>2+</sup> is present or temperature is raised.",
+      "In KMnO<sub>4</sub> titrations, hydrochloric acid is oxidised to chlorine.",
+      "Ce<sup>4+</sup>/Ce<sup>3+</sup> (E = +1.74 V): can oxidise water, but slowly. Eu<sup>2+</sup> and Yb<sup>2+</sup> are reductants; Tb(IV) is an oxidant.",
+      "Actinoids + boiling water → mixture of oxide and hydride. They combine with most non-metals at moderate temperatures. HCl attacks all; nitric acid affects most only slightly; alkalies have no action.",
+      "Transition metals react with oxygen, nitrogen, sulphur and halogens to form binary compounds."
+    ]
+  },
+  {
+    id: "df_cat", navGroup: "d- & f-BLOCK (CLASS 12)", title: "d- & f-Block: Industrial Catalysts", sub: "7 catalysts",
+    equations: [],
+    wordLines: [],
+    catalysts: [
+      ["V<sub>2</sub>O<sub>5</sub>", "Oxidation of SO<sub>2</sub> (Contact process)"],
+      ["Finely divided iron", "N<sub>2</sub> / H<sub>2</sub> → ammonia (Haber process)"],
+      ["Nickel", "Hydrogenation of fats"],
+      ["TiCl<sub>4</sub> with Al(CH<sub>3</sub>)<sub>3</sub> (Ziegler catalyst)", "Polyethylene"],
+      ["PdCl<sub>2</sub>", "Ethyne → ethanal (Wacker process, as printed)"],
+      ["Nickel complexes", "Polymerisation of alkynes and other compounds such as benzene"],
+      ["Iron and steel", "Reduction of iron oxides, removal of impurities, addition of carbon and alloying metals"]
+    ]
+  }
+];
+
+/* ============================================================================
+   BUILD FLAT 312-ITEM INDEX FOR ZERO-LAG RENDERING & GLOBAL SEARCH
+   ============================================================================ */
+function stripHtml(html) {
+  return html.replace(/<[^>]+>/g, "");
+}
+
+function splitEquation(eqStr) {
+  const condRe = /—\(([^)]+)\)→/;
+  const mCond = eqStr.match(condRe);
+  const mPlain = eqStr.match(/(→|⇌)/);
+  let idx = -1, len = 1, arrow = "→", cond = "";
+  if (mCond && (!mPlain || mCond.index <= mPlain.index)) {
+    idx = mCond.index; len = mCond[0].length; cond = mCond[1]; arrow = "→";
+  } else if (mPlain) {
+    idx = mPlain.index; len = mPlain[0].length; arrow = mPlain[0];
+  }
+  if (idx === -1) return { lhs: eqStr, arrow: "→", cond: "", rhs: "" };
+  const lhs = eqStr.slice(0, idx).trim();
+  const rhs = eqStr.slice(idx + len).trim()
+    .replace(/—\(([^)]+)\)→/g, '<span class="cond-pill">$1</span><span class="arrow-sym">→</span>')
+    .replace(/(→|⇌)/g, '<span class="arrow-sym">$1</span>');
+  return { lhs, arrow, cond, rhs };
+}
+
+const ALL_ITEMS = [];
+SECTIONS.forEach(sec => {
+  sec.equations.forEach(e => {
+    const [num, eqHtml, noteHtml, isCore] = e;
+    const parts = splitEquation(eqHtml);
+    ALL_ITEMS.push({
+      uid: `${sec.id}-eq-${num}`,
+      type: "eq",
+      secId: sec.id,
+      secTitle: sec.title,
+      badge: `#${num}`,
+      lhs: parts.lhs,
+      arrow: parts.arrow,
+      cond: parts.cond,
+      rhs: parts.rhs,
+      noteHtml: noteHtml === "—" ? "" : noteHtml,
+      isCore: !!isCore,
+      search: stripHtml(`${eqHtml} ${noteHtml} ${sec.title}`).toLowerCase()
+    });
+  });
+
+  (sec.wordLines || []).forEach((lineHtml, i) => {
+    ALL_ITEMS.push({
+      uid: `${sec.id}-wl-${i + 1}`,
+      type: "word",
+      secId: sec.id,
+      secTitle: sec.title,
+      badge: `L${i + 1}`,
+      lineHtml,
+      isCore: false,
+      search: stripHtml(`${lineHtml} ${sec.title}`).toLowerCase()
+    });
+  });
+
+  (sec.catalysts || []).forEach((c, i) => {
+    ALL_ITEMS.push({
+      uid: `${sec.id}-cat-${i + 1}`,
+      type: "cat",
+      secId: sec.id,
+      secTitle: sec.title,
+      badge: `C${i + 1}`,
+      catName: c[0],
+      catProcess: c[1],
+      isCore: true,
+      search: stripHtml(`${c[0]} ${c[1]} ${sec.title}`).toLowerCase()
+    });
+  });
+});
+
+/* ============================================================================
+   PERSISTENT STATE (localStorage)
+   ============================================================================ */
+const KEY_MASTERED = "fighterz_inorg_v2_mastered";
+const KEY_BOOKMARKED = "fighterz_inorg_v2_bookmarked";
+
+function loadSet(key) {
+  try { return new Set(JSON.parse(localStorage.getItem(key) || "[]")); }
+  catch (e) { return new Set(); }
+}
+function saveSet(key, set) {
+  try { localStorage.setItem(key, JSON.stringify(Array.from(set))); } catch (e) {}
+}
+
+const state = {
+  view: "g13", // section id | "revision" | "bookmarked" | "all"
+  filter: "all", // "all" | "unmastered" | "mastered" | "bookmarked"
+  hideProducts: false,
+  revealed: new Set(),
+  search: "",
+  focusedIdx: 0,
+  mastered: loadSet(KEY_MASTERED),
+  bookmarked: loadSet(KEY_BOOKMARKED),
+  renderedItems: []
+};
+
+/* ============================================================================
+   DOM REFERENCES
+   ============================================================================ */
+const sidebarEl = document.getElementById("sidebar");
+const sidebarListEl = document.getElementById("sidebarList");
+const sidebarBackdropEl = document.getElementById("sidebarBackdrop");
+const boardScrollEl = document.getElementById("boardScroll");
+const boardTitleEl = document.getElementById("boardTitle");
+const boardCountPillEl = document.getElementById("boardCountPill");
+const searchInputEl = document.getElementById("searchInput");
+const hideRhsBtnEl = document.getElementById("hideRhsBtn");
+const filterBarEl = document.getElementById("filterBar");
+const shortcutsModalEl = document.getElementById("shortcutsModal");
+const resetModalEl = document.getElementById("resetModal");
+
+/* ============================================================================
+   RENDER SIDEBAR & COUNTERS
+   ============================================================================ */
+function updateCounters() {
+  const mCount = state.mastered.size;
+  const pct = Math.round((mCount / ALL_ITEMS.length) * 100);
+  document.getElementById("progressText").textContent = `${mCount} / ${ALL_ITEMS.length} Mastered`;
+  document.getElementById("progressFill").style.width = `${pct}%`;
+  document.getElementById("mobileMastered").textContent = `${mCount}/${ALL_ITEMS.length}`;
+  document.getElementById("bmCountBadge").textContent = state.bookmarked.size;
+  document.getElementById("revCountBadge").textContent = ALL_ITEMS.filter(x => x.isCore).length;
+
+  document.getElementById("quickRevisionBtn").classList.toggle("active", !state.search && state.view === "revision");
+  document.getElementById("quickBookmarkedBtn").classList.toggle("active", !state.search && state.view === "bookmarked");
+}
+
+function renderSidebar() {
+  updateCounters();
+  const parts = [];
+  let lastGroup = "";
+
+  SECTIONS.forEach(sec => {
+    if (sec.navGroup !== lastGroup) {
+      parts.push(`<div class="nav-label">${sec.navGroup}</div>`);
+      lastGroup = sec.navGroup;
+    }
+    const count = sec.equations.length + (sec.wordLines ? sec.wordLines.length : 0) + (sec.catalysts ? sec.catalysts.length : 0);
+    const active = !state.search && state.view === sec.id;
+    parts.push(`
+      <button class="nav-item ${active ? "active" : ""}" data-view="${sec.id}">
+        <div class="nav-item-left">
+          <span class="nav-dot"></span>
+          <div class="nav-text">
+            <div class="nav-title">${sec.title}</div>
+            <div class="nav-sub">${sec.sub}</div>
+          </div>
+        </div>
+        <span class="nav-count">${count}</span>
+      </button>
+    `);
+  });
+
+  parts.push(`<div class="nav-label">GLOBAL</div>`);
+  parts.push(`
+    <button class="nav-item ${!state.search && state.view === "all" ? "active" : ""}" data-view="all">
+      <div class="nav-item-left">
+        <span class="nav-dot"></span>
+        <div class="nav-text">
+          <div class="nav-title">View All Reactions &amp; Lines</div>
+          <div class="nav-sub">Complete p-, d- &amp; f-Block</div>
+        </div>
+      </div>
+      <span class="nav-count">${ALL_ITEMS.length}</span>
+    </button>
+  `);
+
+  sidebarListEl.innerHTML = parts.join("");
+}
+
+/* ============================================================================
+   RENDER FULL BOARD (SINGLE BATCH innerHTML — ZERO LAG)
+   ============================================================================ */
+function getVisibleItems() {
+  const q = state.search.trim().toLowerCase();
+  let list;
+
+  if (q) {
+    // Global search across ALL 312 items
+    list = ALL_ITEMS.filter(item => item.search.includes(q));
+  } else if (state.view === "revision") {
+    list = ALL_ITEMS.filter(item => item.isCore);
+  } else if (state.view === "bookmarked") {
+    list = ALL_ITEMS.filter(item => state.bookmarked.has(item.uid));
+  } else if (state.view === "all") {
+    list = ALL_ITEMS;
+  } else {
+    list = ALL_ITEMS.filter(item => item.secId === state.view);
+  }
+
+  if (state.filter === "mastered") list = list.filter(i => state.mastered.has(i.uid));
+  else if (state.filter === "unmastered") list = list.filter(i => !state.mastered.has(i.uid));
+  else if (state.filter === "bookmarked") list = list.filter(i => state.bookmarked.has(i.uid));
+
+  return list;
+}
+
+function renderCardHtml(item, idx, showGroupTag) {
+  const isM = state.mastered.has(item.uid);
+  const isB = state.bookmarked.has(item.uid);
+  const isF = idx === state.focusedIdx;
+  const isMasked = item.type === "eq" && state.hideProducts && !state.revealed.has(item.uid);
+
+  let bodyHtml = "";
+  if (showGroupTag) {
+    bodyHtml += `<div class="rxn-group-tag">${item.secTitle}</div>`;
+  }
+
+  if (item.type === "eq") {
+    const arrowPart = item.cond
+      ? `<span class="cond-pill">${item.cond}</span><span class="arrow-sym">${item.arrow}</span>`
+      : `<span class="arrow-sym">${item.arrow}</span>`;
+    const rhsPart = isMasked
+      ? `<span class="rhs-mask" data-reveal="${item.uid}">Click or press Space to reveal</span>`
+      : item.rhs;
+    bodyHtml += `<div class="rxn-eq">${item.lhs} ${arrowPart} ${rhsPart}</div>`;
+    if (item.noteHtml) {
+      bodyHtml += `<div class="rxn-note">${item.noteHtml}</div>`;
+    }
+  } else if (item.type === "word") {
+    bodyHtml += `<div class="rxn-word-text">${item.lineHtml}</div>`;
+  } else {
+    bodyHtml += `<div class="rxn-word-text"><span class="rxn-cat-name">${item.catName}</span> — ${item.catProcess}</div>`;
+  }
+
+  return `
+    <div class="rxn-card ${isM ? "mastered" : ""} ${isF ? "focused" : ""}" data-idx="${idx}" data-uid="${item.uid}">
+      <span class="rxn-index">${item.badge}</span>
+      <div class="rxn-body">${bodyHtml}</div>
+      <div class="rxn-actions">
+        <button class="icon-btn ${isM ? "mastered" : ""}" data-action="master" data-uid="${item.uid}" title="Master (M)">✓</button>
+        <button class="icon-btn ${isB ? "bookmarked" : ""}" data-action="bookmark" data-uid="${item.uid}" title="Bookmark (B)">★</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderBoard() {
+  const items = getVisibleItems();
+  state.renderedItems = items;
+  if (state.focusedIdx >= items.length) state.focusedIdx = Math.max(0, items.length - 1);
+
+  const q = state.search.trim();
+  const showGroupTag = Boolean(q || state.view === "revision" || state.view === "bookmarked" || state.view === "all");
+
+  if (q) {
+    boardTitleEl.textContent = `Search: "${q}"`;
+  } else if (state.view === "revision") {
+    boardTitleEl.textContent = "30-Minute Revision (Exam-Core)";
+  } else if (state.view === "bookmarked") {
+    boardTitleEl.textContent = "Bookmarked Reactions";
+  } else if (state.view === "all") {
+    boardTitleEl.textContent = "All Reactions, NCERT Lines & Catalysts";
+  } else {
+    const sec = SECTIONS.find(s => s.id === state.view);
+    boardTitleEl.textContent = sec ? sec.title : "FIGHTERZ";
+  }
+
+  boardCountPillEl.textContent = `${items.length} item${items.length === 1 ? "" : "s"}`;
+  hideRhsBtnEl.classList.toggle("hide-active", state.hideProducts);
+  hideRhsBtnEl.textContent = state.hideProducts ? "Show Products (H)" : "Hide Products (H)";
+
+  filterBarEl.querySelectorAll("[data-filter]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.filter === state.filter);
+  });
+
+  if (items.length === 0) {
+    boardScrollEl.innerHTML = `<div class="empty-state">No reactions match this view or filter.</div>`;
+    return;
+  }
+
+  // Group nicely by type if viewing a single p-block section
+  const out = [];
+  let lastType = null;
+  items.forEach((item, idx) => {
+    if (!showGroupTag && item.type !== lastType) {
+      const label = item.type === "eq" ? "Balanced Chemical Equations" :
+                    item.type === "word" ? "Reactions in Exact NCERT Words" :
+                    "Industrial Reactions & Catalysts";
+      out.push(`<div class="section-divider"><span>${label}</span></div>`);
+      lastType = item.type;
+    }
+    out.push(renderCardHtml(item, idx, showGroupTag));
+  });
+
+  boardScrollEl.innerHTML = out.join("");
+}
+
+/* ============================================================================
+   FAST TARGETED DOM UPDATES (NO FULL RE-RENDER ON FOCUS/MASTER/BOOKMARK)
+   ============================================================================ */
+function setFocus(newIdx, scrollIntoView) {
+  if (state.renderedItems.length === 0) return;
+  const clamped = Math.max(0, Math.min(state.renderedItems.length - 1, newIdx));
+  const prevEl = boardScrollEl.querySelector(`.rxn-card[data-idx="${state.focusedIdx}"]`);
+  if (prevEl) prevEl.classList.remove("focused");
+  state.focusedIdx = clamped;
+  const nextEl = boardScrollEl.querySelector(`.rxn-card[data-idx="${clamped}"]`);
+  if (nextEl) {
+    nextEl.classList.add("focused");
+    if (scrollIntoView) nextEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+}
+
+function toggleMaster(uid) {
+  if (state.mastered.has(uid)) state.mastered.delete(uid);
+  else state.mastered.add(uid);
+  saveSet(KEY_MASTERED, state.mastered);
+  updateCounters();
+
+  if (state.filter === "mastered" || state.filter === "unmastered") {
+    renderBoard();
+    return;
+  }
+  const card = boardScrollEl.querySelector(`.rxn-card[data-uid="${uid}"]`);
+  if (card) {
+    const isM = state.mastered.has(uid);
+    card.classList.toggle("mastered", isM);
+    const btn = card.querySelector('[data-action="master"]');
+    if (btn) btn.classList.toggle("mastered", isM);
+  }
+}
+
+function toggleBookmark(uid) {
+  if (state.bookmarked.has(uid)) state.bookmarked.delete(uid);
+  else state.bookmarked.add(uid);
+  saveSet(KEY_BOOKMARKED, state.bookmarked);
+  updateCounters();
+
+  if (state.view === "bookmarked" || state.filter === "bookmarked") {
+    renderBoard();
+    return;
+  }
+  const card = boardScrollEl.querySelector(`.rxn-card[data-uid="${uid}"]`);
+  if (card) {
+    const isB = state.bookmarked.has(uid);
+    const btn = card.querySelector('[data-action="bookmark"]');
+    if (btn) btn.classList.toggle("bookmarked", isB);
+  }
+}
+
+function toggleReveal(uid) {
+  if (!state.hideProducts) return;
+  if (state.revealed.has(uid)) state.revealed.delete(uid);
+  else state.revealed.add(uid);
+  const item = state.renderedItems.find(i => i.uid === uid);
+  const card = boardScrollEl.querySelector(`.rxn-card[data-uid="${uid}"]`);
+  if (item && card && item.type === "eq") {
+    const idx = parseInt(card.dataset.idx, 10);
+    const showTag = Boolean(state.search.trim() || state.view === "revision" || state.view === "bookmarked" || state.view === "all");
+    card.outerHTML = renderCardHtml(item, idx, showTag);
+  }
+}
+
+/* ============================================================================
+   EVENT DELEGATION (ZERO LAG)
+   ============================================================================ */
+sidebarListEl.addEventListener("click", e => {
+  const btn = e.target.closest("[data-view]");
+  if (!btn) return;
+  state.view = btn.dataset.view;
+  state.search = "";
+  searchInputEl.value = "";
+  state.focusedIdx = 0;
+  closeMobileDrawer();
+  renderSidebar();
+  renderBoard();
+  boardScrollEl.scrollTop = 0;
+});
+
+document.getElementById("quickRevisionBtn").addEventListener("click", () => {
+  state.view = "revision";
+  state.search = "";
+  searchInputEl.value = "";
+  state.focusedIdx = 0;
+  closeMobileDrawer();
+  renderSidebar();
+  renderBoard();
+  boardScrollEl.scrollTop = 0;
+});
+
+document.getElementById("quickBookmarkedBtn").addEventListener("click", () => {
+  state.view = "bookmarked";
+  state.search = "";
+  searchInputEl.value = "";
+  state.focusedIdx = 0;
+  closeMobileDrawer();
+  renderSidebar();
+  renderBoard();
+  boardScrollEl.scrollTop = 0;
+});
+
+filterBarEl.addEventListener("click", e => {
+  const fBtn = e.target.closest("[data-filter]");
+  if (fBtn) {
+    state.filter = fBtn.dataset.filter;
+    state.focusedIdx = 0;
+    renderBoard();
+    boardScrollEl.scrollTop = 0;
+  }
+});
+
+hideRhsBtnEl.addEventListener("click", () => {
+  state.hideProducts = !state.hideProducts;
+  state.revealed.clear();
+  renderBoard();
+});
+
+boardScrollEl.addEventListener("click", e => {
+  const actionBtn = e.target.closest("[data-action]");
+  if (actionBtn) {
+    e.stopPropagation();
+    const uid = actionBtn.dataset.uid;
+    if (actionBtn.dataset.action === "master") toggleMaster(uid);
+    else if (actionBtn.dataset.action === "bookmark") toggleBookmark(uid);
+    return;
+  }
+  const maskEl = e.target.closest("[data-reveal]");
+  if (maskEl) {
+    e.stopPropagation();
+    toggleReveal(maskEl.dataset.reveal);
+    return;
+  }
+  const card = e.target.closest(".rxn-card");
+  if (card) {
+    setFocus(parseInt(card.dataset.idx, 10), false);
+  }
+});
+
+/* Debounced Search (120ms) */
+let searchTimer = null;
+searchInputEl.addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    state.search = searchInputEl.value;
+    state.focusedIdx = 0;
+    renderSidebar();
+    renderBoard();
+    boardScrollEl.scrollTop = 0;
+  }, 120);
+});
+
+/* Modals & Mobile Drawer */
+function closeMobileDrawer() {
+  sidebarEl.classList.remove("open");
+  sidebarBackdropEl.classList.remove("open");
+}
+document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+  sidebarEl.classList.add("open");
+  sidebarBackdropEl.classList.add("open");
+});
+sidebarBackdropEl.addEventListener("click", closeMobileDrawer);
+
+document.getElementById("helpBtn").addEventListener("click", () => shortcutsModalEl.classList.toggle("open"));
+document.getElementById("closeShortcutsBtn").addEventListener("click", () => shortcutsModalEl.classList.remove("open"));
+shortcutsModalEl.addEventListener("click", e => { if (e.target === shortcutsModalEl) shortcutsModalEl.classList.remove("open"); });
+
+document.getElementById("resetProgressBtn").addEventListener("click", () => resetModalEl.classList.add("open"));
+document.getElementById("cancelResetBtn").addEventListener("click", () => resetModalEl.classList.remove("open"));
+resetModalEl.addEventListener("click", e => { if (e.target === resetModalEl) resetModalEl.classList.remove("open"); });
+document.getElementById("confirmResetBtn").addEventListener("click", () => {
+  state.mastered.clear();
+  saveSet(KEY_MASTERED, state.mastered);
+  resetModalEl.classList.remove("open");
+  updateCounters();
+  renderBoard();
+});
+
+/* ============================================================================
+   KEYBOARD SHORTCUTS (J/K, ↑/↓, M, B, H, Space/Enter, /, Esc, ?)
+   ============================================================================ */
+document.addEventListener("keydown", e => {
+  const inInput = document.activeElement === searchInputEl;
+
+  if (e.key === "Escape") {
+    if (shortcutsModalEl.classList.contains("open")) {
+      shortcutsModalEl.classList.remove("open");
+      return;
+    }
+    if (resetModalEl.classList.contains("open")) {
+      resetModalEl.classList.remove("open");
+      return;
+    }
+    if (inInput || state.search) {
+      searchInputEl.value = "";
+      state.search = "";
+      searchInputEl.blur();
+      renderSidebar();
+      renderBoard();
+    }
+    return;
+  }
+
+  if (inInput) return;
+
+  if (e.key === "/") {
+    e.preventDefault();
+    searchInputEl.focus();
+    return;
+  }
+
+  if (e.key === "?") {
+    e.preventDefault();
+    shortcutsModalEl.classList.toggle("open");
+    return;
+  }
+
+  const key = e.key.toLowerCase();
+
+  if (key === "j" || e.key === "ArrowDown") {
+    e.preventDefault();
+    setFocus(state.focusedIdx + 1, true);
+  } else if (key === "k" || e.key === "ArrowUp") {
+    e.preventDefault();
+    setFocus(state.focusedIdx - 1, true);
+  } else if (key === "m") {
+    const item = state.renderedItems[state.focusedIdx];
+    if (item) toggleMaster(item.uid);
+  } else if (key === "b") {
+    const item = state.renderedItems[state.focusedIdx];
+    if (item) toggleBookmark(item.uid);
+  } else if (key === "h") {
+    state.hideProducts = !state.hideProducts;
+    state.revealed.clear();
+    renderBoard();
+  } else if ((e.code === "Space" || e.key === "Enter") && state.hideProducts) {
+    const item = state.renderedItems[state.focusedIdx];
+    if (item && item.type === "eq") {
+      e.preventDefault();
+      toggleReveal(item.uid);
+    }
+  }
+});
+
+// Initial render
+renderSidebar();
+renderBoard();
+</script>
+</body>
+</html>
